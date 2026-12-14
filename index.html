@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOMA 360 – Business Management</title>
+<meta name="claude:search" content="Application de gestion d'entreprise multi-secteurs en français : librairie, pressing, production d'eau en sachet et imprimerie, avec tableau de bord, caisses, stocks, validations et journal d'audit. On se connecte avec un profil, on enregistre ventes, dépôts, production et commandes, puis on suit chiffres et alertes. Interface bleu nuit et blanc, type logiciel de gestion commerciale (ERP, point de vente, back-office). Montants en FCFA. Fonctionne aussi hors connexion : les saisies attendent sur l'appareil puis se synchronisent sans doublon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--hf:"Red Hat Display",Inter,system-ui,sans-serif;
+--nav:#0b1a3a;--nav2:#13275a;--navink:#dfe6f7;
+--bg:light-dark(#f4f6fb,#0a1124);--card:light-dark(#ffffff,#121c36);--ink:light-dark(#0f1b33,#e6ebf7);--mute:light-dark(#5b6782,#97a3bf);
+--line:light-dark(#e2e7f1,#24304f);--soft:light-dark(#eef2fa,#18233f);
+--pri:light-dark(#0f2a66,#7ea2ff);--ok:light-dark(#178a48,#3ccf7d);--warn:light-dark(#d26a00,#ffa53d);--bad:light-dark(#c62828,#ff6b6b);
+--okbg:light-dark(#e5f5ec,#10331f);--warnbg:light-dark(#fff1e0,#3a2610);--badbg:light-dark(#fde8e8,#3c1717);--pribg:light-dark(#e6edfb,#182b5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hf);line-height:1.1;margin:0}
+h1{font-size:clamp(24px,3.2vw,34px)}h2{font-size:20px}h3{font-size:16px}
+a{color:var(--pri)}
+pre,.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:42px}
+textarea{min-height:70px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--pri)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#0a1124)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#062012)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.s{min-height:34px;padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* shell */
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--nav);color:var(--navink);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:var(--hf);font-weight:800;font-size:22px;color:#fff;padding:4px 10px 0}
+.brand small{display:block;font:500 12px Inter;color:#9fb0d8;margin-top:2px}
+aside nav{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+aside nav a{display:flex;align-items:center;gap:10px;color:var(--navink);text-decoration:none;padding:9px 10px;border-radius:8px;font-weight:500;font-size:14px;min-height:40px}
+aside nav a:hover{background:var(--nav2)}
+aside nav a.on{background:#fff;color:#0b1a3a;font-weight:700}
+aside nav .dot{width:9px;height:9px;border-radius:3px;flex:none;background:#56678f}
+aside nav .grp{font-size:11px;color:#8193bd;margin:12px 10px 4px;font-weight:600}
+.cnt{margin-inline-start:auto;background:#ff8a1f;color:#1b0f00;border-radius:20px;font-size:11px;font-weight:700;padding:1px 7px}
+.me{margin-top:auto;padding:12px 10px;border-top:1px solid #213366;font-size:13px}
+.me b{display:block;color:#fff}
+.me button{margin-top:8px;background:transparent;border:1px solid #33467a;color:var(--navink);border-radius:8px;padding:6px 10px;cursor:pointer;width:100%}
+main{padding:22px clamp(14px,3vw,34px) 60px;max-width:1340px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.tabs a{flex:none;padding:10px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;font-size:14px}
+.tabs a.on{color:var(--ink);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card+.card,.mt{margin-top:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.form .full{grid-column:1/-1}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.kpi b{display:block;font-weight:700;font-size:clamp(20px,2.3vw,26px);font-family:var(--hf);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi>small{color:var(--mute);font-size:12px}
+.kpi.hero{background:var(--nav);color:#fff;border-color:var(--nav)}
+.kpi.hero>span,.kpi.hero>small{color:#b9c6e6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:12px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.x td{color:var(--mute);text-decoration:line-through}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.pri{background:var(--pribg);color:var(--pri)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.alert{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14px;flex-wrap:wrap}
+.alert.warn{background:var(--warnbg)}.alert.bad{background:var(--badbg)}.alert.ok{background:var(--okbg)}.alert.pri{background:var(--pribg)}
+.alert+.alert{margin-top:8px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--pri)}
+.bar .t{background:var(--soft);border-radius:4px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:180px;border-bottom:1px solid var(--line);padding-top:6px}
+.cols>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:2px;position:relative}
+.cols>div>i{display:block;width:100%}
+.cols>div:hover{background:var(--soft)}
+.xl{display:flex;gap:2px;font-size:11px;color:var(--mute);margin-top:4px}
+.xl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.chips button.on{background:var(--pri);color:light-dark(#fff,#0a1124);border-color:var(--pri)}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0a1124b3}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.db{padding:18px}
+.df{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.x{margin-inline-start:auto;border:0;background:transparent;font-size:24px;cursor:pointer;width:40px;height:40px;border-radius:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:99;width:min(92vw,440px)}
+#toast div{background:#0b1a3a;color:#fff;padding:12px 14px;border-radius:10px;box-shadow:0 8px 24px #0005;font-size:14px}
+#toast div.bad{background:#a31f1f}#toast div.ok{background:#146c3a}
+.rcpt{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:#111;padding:16px;border:1px dashed #bbb;max-width:340px;margin:auto}
+.rcpt.a4{max-width:100%;font-family:Inter,sans-serif}
+.rcpt hr{border:0;border-top:1px dashed #999}
+.rcpt table{font-size:12px}.rcpt td{padding:2px 0;border:0}
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
+.lg-l{background:var(--nav);color:#fff;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.lg-l h1{font-size:clamp(34px,5vw,52px);color:#fff;line-height:1.02}
+.lg-l p{color:#b9c6e6;max-width:46ch;margin:0}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:480px}
+.secs div{border:1px solid #2a3d73;border-radius:12px;padding:14px;background:#10224d}
+.secs b{display:block;font-family:var(--hf);font-size:17px}
+.secs small{color:#9fb0d8}
+.lg-r{padding:clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.users{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.users button{text-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.users button.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.users small{display:block;color:var(--mute);font-size:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal div{min-height:84px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:12px;background:var(--card)}
+.cal .h{min-height:auto;border:0;background:none;text-align:center;font-weight:600;color:var(--mute)}
+.cal .o{opacity:.4}.cal .td{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.cal button{display:block;width:100%;text-align:start;border:0;border-radius:4px;padding:2px 4px;margin-top:2px;font-size:11px;cursor:pointer;background:var(--pribg);color:var(--pri);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cal button.late{background:var(--badbg);color:var(--bad)}.cal button.near{background:var(--warnbg);color:var(--warn)}.cal button.done{background:var(--okbg);color:var(--ok)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.steps span{font-size:12px;padding:4px 8px;border-radius:6px;background:var(--soft);color:var(--mute)}
+.steps span.on{background:var(--pri);color:light-dark(#fff,#0a1124)}.steps span.done{background:var(--okbg);color:var(--ok)}
+.pg{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.pg label{border:1px solid var(--line);border-radius:8px;padding:8px}
+.foot{font-size:12px;color:var(--mute);margin-top:30px}
+.net{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;margin-bottom:16px;background:var(--pribg);font-size:14px}
+.net.off{background:var(--warnbg);border:1px solid var(--warn)}
+.st{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px;color:#b9c6e6}.st i{width:8px;height:8px;border-radius:50%;background:#3ccf7d;flex:none}.st.off i{background:#ffa53d}
+@media(max-width:900px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ aside{position:sticky;top:0;height:auto;z-index:5;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px;gap:6px}
+ .brand{font-size:17px;padding:0}.brand small{display:none}
+ aside nav{flex-direction:row;overflow-x:auto;margin:0;order:3;width:100%;flex:none}
+ aside nav a{flex:none;padding:8px 10px}aside nav .grp,aside nav .dot{display:none}
+ .me{margin:0 0 0 auto;border:0;padding:0}.me b,.me span{display:none}.me button{margin:0;width:auto}
+ .login{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.cal div{min-height:60px}}
+@media(prefers-reduced-motion:no-preference){.btn,.chips button{transition:background .15s,border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><div style="padding:40px">Chargement de NOMA 360…</div></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ================= utilitaires ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=()=>{const d=new Date();return dstr(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const d=new Date(s.slice(0,10)+'T12:00');d.setDate(d.getDate()+n);return dstr(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b.slice(0,10)+'T12:00')-new Date(a.slice(0,10)+'T12:00'))/864e5);
+const nf=new Intl.NumberFormat('fr-FR');
+const N=n=>nf.format(Math.round(n||0));
+const F=n=>N(n)+' FCFA';
+const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+(s.length>10?' '+s.slice(11,16):''):'';
+let seq=0;const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+
+/* ================= référentiels ================= */
+const SECT={lib:{n:'Librairie',c:'#3b6fd8',r:'librairie'},pre:{n:'Pressing',c:'#0f9d8a',r:'pressing'},eau:{n:'Eau en sachet',c:'#1fa2c9',r:'eau'},imp:{n:'Imprimerie',c:'#8a5cf6',r:'imprimerie'}};
+const SK=Object.keys(SECT);
+const MODES={esp:'Espèces',momo:'Mobile money',credit:'Crédit'};
+const ROLES={owner:'Propriétaire',resp:'Responsable de secteur',agent:'Agent opérationnel',caissier:'Caissier'};
+const PERMS={vente:'Ventes, dépôts et commandes',encaisser:'Encaissements',remise:'Accorder des remises',stock:'Entrées de stock et inventaires',catalogue:'Catalogue, tarifs et prestations',production:'Production et suivi des statuts',depense:'Saisie des dépenses',cloture:'Clôture journalière',valcloture:'Valider les clôtures du secteur',rapports:'Rapports du secteur'};
+const PRE_ST={receptionnee:'Réceptionnée',attente:'En attente de traitement',lavage:'En lavage',repassage:'En repassage',prete:'Prête à récupérer',livree:'Livrée'};
+const PRE_ORD=Object.keys(PRE_ST);
+const IMP_ST={attente_validation:'En attente de validation',a_modifier:'Retournée pour modification',refusee:'Refusée',validee:'Validée',attente_production:'En attente de production',en_production:'En production',finition:'En finition',prete:'Prête à livrer',livree:'Livrée',annulee:'Annulée'};
+const IMP_FLOW={validee:['attente_production','en_production','annulee'],attente_production:['en_production','annulee'],en_production:['finition','annulee'],finition:['prete','annulee'],prete:['livree'],attente_validation:['annulee'],a_modifier:['annulee']};
+const IMP_OK=['validee','attente_production','en_production','finition','prete','livree'];
+const DEP_CATS={lib:['Achat de stock','Transport','Loyer','Électricité','Salaires','Entretien','Autres frais'],pre:['Achat de stock','Électricité','Eau','Maintenance machines','Salaires','Transport','Autres frais'],eau:['Achat de stock','Matières premières','Films plastiques','Électricité','Eau','Maintenance','Transport','Main-d’œuvre','Autres frais'],imp:['Achat de stock','Électricité','Maintenance machines','Sous-traitance','Transport','Salaires','Autres frais']};
+const STOCK_CAT='Achat de stock';
+
+/* ================= état & persistance ================= */
+const KEY='noma360.v1';
+let S=null,ME=null,SEEDING=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Enregistrement local impossible : '+e.message,'bad');return false}};
+const load=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+const user=id=>S.users.find(u=>u.id===id);
+const uname=id=>user(id)?.nom||'—';
+const art=id=>S.arts.find(a=>a.id===id);
+const isOwner=()=>ME&&ME.role==='owner';
+const can=p=>isOwner()||!!S.roles[ME.role]?.[p];
+const mySects=()=>isOwner()?SK:[ME.sect];
+const inScope=s=>mySects().includes(s);
+const canValImp=u=>u&&(u.role==='owner'||u.valImp);
+
+function nextNum(pfx,at){const k=pfx+'-'+at.slice(0,10).replace(/-/g,'')+(OFF()?'-'+S.dev:'');S.cnt[k]=(S.cnt[k]||0)+1;return k+'-'+String(S.cnt[k]).padStart(3,'0')}
+const snap=o=>o==null?null:JSON.stringify(o,(k,v)=>k==='pays'||k==='hist'||k==='files'||k==='lignes'?undefined:v);
+function audit(action,sect,detail,avant,apres,c){if(SEEDING)return;let op=null;if(OFF()){op=ensureOp();op.items.push(action+' — '+detail)}S.audit.push({id:uid(),at:c?.at||now(),u:c?.u||ME?.id,action,sect:sect||'',detail,avant:avant??null,apres:apres??null,off:op?op.id:undefined})}
+function notify(msg,o={}){if(SEEDING)return;const n={id:uid(),at:now(),msg,to:o.to||'owner',sect:o.sect||'',link:o.link||'',level:o.level||'info',lu:false};if(OFF()){ensureOp().notifs.push(n);return}S.notifs.push(n)}
+/* ---- hors connexion : file d'opérations de l'appareil ---- */
+let CUR_OP=null;
+const OFF=()=>!SEEDING&&!!S&&(!!S.offline||navigator.onLine===false);
+function ensureOp(){if(!CUR_OP){CUR_OP={id:uid(),dev:S.dev,u:ME?.id,at:now(),status:'attente',items:[],notifs:[]};S.outbox.push(CUR_OP)}return CUR_OP}
+const tagOp=o=>{if(CUR_OP)o.op=CUR_OP.id;return o};
+const pendTag=o=>o&&o.op&&S.outbox.some(x=>x.id===o.op&&x.status==='attente')?' <span class="tag warn">Non synchronisé</span>':'';
+const C=()=>{if(OFF())ensureOp();return{u:ME.id,at:now()}};
+function migrate(){S.outbox=S.outbox||[];S.syncSeen=S.syncSeen||[];S.syncLog=S.syncLog||[];S.conflits=S.conflits||[];if(S.offline==null)S.offline=false;if(!S.dev)S.dev='A'+(1+Math.floor(Math.random()*9))}
+
+/* ================= opérations métier ================= */
+function mvt(artId,type,qte,motif,ref,c,extra){const a=art(artId);const m={id:uid(),at:c.at,art:artId,sect:a.sect,type,qte,motif:motif||'',ref:ref||'',u:c.u,pa:a.pa,...(extra||{})};const b=a.qte;a.qte+=qte;S.mvts.push(tagOp(m));if(!SEEDING&&qte<0&&((b>a.seuil&&a.qte<=a.seuil)||(b>0&&a.qte<=0)))checkSeuil(a);return m}
+function checkSeuil(a){if(a.qte<=0)notify(`Rupture de stock : ${a.nom} (${SECT[a.sect].n})`,{sect:a.sect,link:'stocks',level:'bad'});else if(a.qte<=a.seuil)notify(`Stock critique : ${a.nom} — ${N(a.qte)} restant(s), seuil ${N(a.seuil)}`,{sect:a.sect,link:'stocks',level:'warn'})}
+function recette(sect,cat,montant,mode,ref,c,extra){const t={id:uid(),num:nextNum('TRX',c.at),at:c.at,sect,type:'recette',cat,montant,mode,u:c.u,ref:ref||'',statut:'valide',...(extra||{})};S.trx.push(tagOp(t));return t}
+const paid=d=>sum(d.pays||[],p=>p.montant);
+const reste=d=>Math.max(0,d.total-paid(d));
+function encaisser(d,montant,mode,c,nature){if(montant<=0)return;tagOp(d);d.pays.push({at:c.at,montant,mode,u:c.u});recette(d.sect,nature||'Encaissement',montant,mode,d.num,c);audit('Encaissement',d.sect,`${d.num} : ${F(montant)} (${MODES[mode]})`,null,null,c)}
+function depense(o,c,ownerAuto){
+  const needs=o.montant>S.p.seuil||S.p.sensibles.includes(o.cat);
+  const auto=ownerAuto??(user(c.u)?.role==='owner');
+  const t={id:uid(),num:nextNum('DEP',c.at),at:c.at,sect:o.sect,type:'depense',cat:o.cat,motif:o.motif||'',montant:o.montant,mode:o.mode||'esp',u:c.u,ref:o.ref||'',justif:o.justif||null,statut:needs&&!auto?'attente':'valide'};
+  if(t.statut==='valide'&&auto&&needs)t.appr={u:c.u,at:c.at};
+  S.trx.push(tagOp(t));
+  audit('Dépense saisie',o.sect,`${t.num} ${o.cat} : ${F(o.montant)} — ${t.statut==='attente'?'soumise à validation':'validée'}`,null,snap(t),c);
+  if(t.statut==='attente')notify(`Dépense à valider : ${t.num} — ${SECT[o.sect].n}, ${o.cat}, ${F(o.montant)} (${uname(c.u)})`,{sect:o.sect,link:'finances',level:'warn'});
+  else if(!SEEDING){const avg=sum(S.trx.filter(x=>x.type==='depense'&&x.sect===o.sect&&x.cat===o.cat&&x!==t),x=>x.montant)/Math.max(1,S.trx.filter(x=>x.type==='depense'&&x.sect===o.sect&&x.cat===o.cat&&x!==t).length);if(avg>0&&o.montant>avg*2.5)notify(`Dépense inhabituelle : ${t.num} ${o.cat} ${F(o.montant)} (moyenne ${F(avg)})`,{sect:o.sect,link:'finances',level:'warn'})}
+  return t}
+function venteLib(o,c){
+  const d={id:uid(),num:nextNum('LIB',c.at),sect:'lib',at:c.at,u:c.u,client:o.client||'',tel:o.tel||'',mode:o.mode,remise:o.remise||0,lignes:o.lignes.map(l=>{const a=art(l.art);return{art:l.art,nom:a.nom,qte:l.qte,pu:l.pu,pa:a.pa}}),pays:[],annule:false};
+  d.total=Math.max(0,sum(d.lignes,l=>l.qte*l.pu)-d.remise);
+  S.vlib.push(tagOp(d));
+  d.lignes.forEach(l=>mvt(l.art,'vente',-l.qte,'Vente',d.num,c));
+  if(o.mode!=='credit')encaisser(d,d.total,o.mode,c,'Vente librairie');else if(o.avance>0)encaisser(d,Math.min(o.avance,d.total),'esp',c,'Avance vente à crédit');
+  audit('Vente',d.sect,`${d.num} : ${F(d.total)} (${MODES[o.mode]})`,null,snap(d),c);
+  return d}
+function depotPre(o,c){
+  const d={id:uid(),num:nextNum('PRE',c.at),sect:'pre',at:c.at,u:c.u,client:o.client,tel:o.tel,lignes:o.lignes,dateLiv:o.dateLiv,statut:'receptionnee',pays:[],hist:[{at:c.at,u:c.u,st:'receptionnee'}],wa:[]};
+  d.pieces=sum(d.lignes,l=>l.qte);d.total=sum(d.lignes,l=>l.qte*l.pu);
+  S.pre.push(tagOp(d));
+  if(o.avance>0)encaisser(d,Math.min(o.avance,d.total),o.mode||'esp',c,'Avance pressing');
+  audit('Dépôt pressing','pre',`${d.num} — ${d.client}, ${d.pieces} pièce(s), ${F(d.total)}`,null,snap(d),c);
+  return d}
+function statutPre(d,st,c){tagOp(d);const av=d.statut;d.statut=st;d.hist.push({at:c.at,u:c.u,st});if(st==='prete')d.preteAt=c.at;if(st==='livree')d.livAt=c.at;audit('Statut pressing','pre',`${d.num} : ${PRE_ST[av]} → ${PRE_ST[st]}`,av,st,c)}
+function prodEau(o,c){const p={id:uid(),num:nextNum('PROD',c.at),at:c.at,date:o.date,u:c.u,sachets:o.sachets,cartons:o.cartons,parCarton:o.parCarton,rejets:o.rejets,commerc:Math.max(0,o.sachets-o.rejets),obs:o.obs||''};S.prod.push(tagOp(p));audit('Production eau','eau',`${p.date} : ${N(p.sachets)} sachets, ${N(p.rejets)} rejetés`,null,snap(p),c);return p}
+function venteEau(o,c){const d={id:uid(),num:nextNum('EAU',c.at),sect:'eau',at:c.at,u:c.u,client:o.client,tel:o.tel||'',qte:o.qte,pu:o.pu,total:o.qte*o.pu,mode:o.mode,pays:[],annule:false};S.veau.push(tagOp(d));if(o.mode!=='credit')encaisser(d,d.total,o.mode,c,'Vente eau');audit('Vente eau','eau',`${d.num} — ${d.client} : ${N(d.qte)} sachets, ${F(d.total)} (${MODES[o.mode]})`,null,snap(d),c);return d}
+function perteEau(o,c){const p={id:uid(),at:c.at,date:o.date||c.at.slice(0,10),qte:o.qte,motif:o.motif,u:c.u};S.pertes.push(tagOp(p));audit('Perte eau déclarée','eau',`${N(p.qte)} sachets — ${p.motif}`,null,snap(p),c);return p}
+function stockEau(upto){const f=x=>!upto||x<=upto;return S.p.stockEauInit+sum(S.prod.filter(p=>f(p.date)),p=>p.commerc)-sum(S.veau.filter(v=>!v.annule&&f(v.at.slice(0,10))),v=>v.qte)-sum(S.pertes.filter(p=>f(p.date)),p=>p.qte)}
+function cmdImp(o,c){
+  const d={id:uid(),num:nextNum('IMP',c.at),sect:'imp',at:c.at,u:c.u,client:o.client,tel:o.tel,prest:o.prest,desc:o.desc,qte:o.qte,dims:o.dims||'',coutEst:o.coutEst,prix:o.prix,total:o.prix,dateLiv:o.dateLiv,statut:'attente_validation',pays:[],files:o.files||[],hist:[{at:c.at,u:c.u,st:'attente_validation',note:'Commande enregistrée'}],valids:[],autresCouts:0};
+  S.imp.push(tagOp(d));
+  if(o.avance>0)encaisser(d,Math.min(o.avance,d.total),o.mode||'esp',c,'Avance imprimerie');
+  audit('Commande imprimerie','imp',`${d.num} — ${d.client}, ${d.prest}, ${F(d.prix)}`,null,snap(d),c);
+  notify(`Commande d’impression à valider : ${d.num} — ${d.client}, ${d.prest}, ${F(d.prix)}`,{sect:'imp',link:'imprimerie',level:'warn'});
+  return d}
+function validerImp(d,decision,motif,c){
+  const v=user(c.u);
+  if(!canValImp(v))throw new Error('Vous n’êtes pas habilité à valider les commandes d’impression.');
+  if(d.u===c.u)throw new Error('Un agent ne peut pas valider sa propre commande.');
+  if(d.statut!=='attente_validation')throw new Error('Cette commande n’est pas en attente de validation.');
+  const st={approuvee:'validee',refusee:'refusee',retour:'a_modifier'}[decision];
+  d.valids.push({at:c.at,u:c.u,decision,motif:motif||''});
+  const av=d.statut;d.statut=st;d.hist.push({at:c.at,u:c.u,st,note:{approuvee:'Approuvée',refusee:'Refusée',retour:'Retournée pour modification'}[decision]+(motif?' — '+motif:'')});
+  audit('Validation imprimerie','imp',`${d.num} : ${decision}${motif?' — '+motif:''}`,av,st,c);
+  notify(`Votre commande ${d.num} (${d.client}) a été ${{approuvee:'approuvée',refusee:'refusée',retour:'retournée pour modification'}[decision]} par ${uname(c.u)}${motif?' : '+motif:''}`,{to:d.u,sect:'imp',link:'imprimerie',level:decision==='approuvee'?'ok':'warn'})}
+function statutImp(d,st,c){
+  if(['en_production','attente_production','finition','prete','livree'].includes(st)&&!d.valids.some(v=>v.decision==='approuvee')||(st!=='annulee'&&!IMP_OK.includes(d.statut)))throw new Error('Passage refusé : la commande n’a pas reçu l’approbation du propriétaire.');
+  if(!(IMP_FLOW[d.statut]||[]).includes(st))throw new Error(`Transition impossible : ${IMP_ST[d.statut]} → ${IMP_ST[st]}.`);
+  tagOp(d);const av=d.statut;d.statut=st;d.hist.push({at:c.at,u:c.u,st});if(st==='livree')d.livAt=c.at;
+  audit('Statut imprimerie','imp',`${d.num} : ${IMP_ST[av]} → ${IMP_ST[st]}`,av,st,c);
+  if(st==='annulee')notify(`Commande annulée : ${d.num} — ${d.client} (${uname(c.u)})`,{sect:'imp',link:'imprimerie',level:'warn'})}
+const coutReel=d=>sum(S.mvts.filter(m=>m.ref===d.num&&m.type==='conso'),m=>-m.qte*m.pa)+(d.autresCouts||0);
+function caisse(sect,upto){
+  const f=t=>t.sect===sect&&(!upto||t.at.slice(0,10)<=upto);
+  const ini=S.p.soldes[sect]||{esp:0,momo:0};const r={ini:ini.esp+ini.momo,encEsp:0,encMomo:0,decEsp:0,decMomo:0,trIn:0,trOut:0};
+  S.trx.forEach(t=>{
+    if(t.type==='recette'&&f(t)){t.mode==='momo'?r.encMomo+=t.montant:r.encEsp+=t.montant}
+    if(t.type==='depense'&&t.statut==='valide'&&f(t)){t.mode==='momo'?r.decMomo+=t.montant:r.decEsp+=t.montant}
+    if(t.type==='transfert'&&(!upto||t.at.slice(0,10)<=upto)){if(t.to===sect)r.trIn+=t.montant;if(t.from===sect)r.trOut+=t.montant}});
+  r.esp=ini.esp+r.encEsp-r.decEsp+r.trIn-r.trOut;r.momo=ini.momo+r.encMomo-r.decMomo;r.total=r.esp+r.momo;return r}
+
+/* ================= indicateurs ================= */
+function docsAll(){return[...S.vlib.filter(d=>!d.annule),...S.pre,...S.veau.filter(d=>!d.annule),...S.imp.filter(d=>IMP_OK.includes(d.statut))]}
+const inR=(at,a,b)=>{const d=at.slice(0,10);return d>=a&&d<=b};
+function metrics(ss,a,b){
+  const m={byS:{}};
+  ss.forEach(s=>{
+    const docs=docsAll().filter(d=>d.sect===s);
+    const per=docs.filter(d=>inR(d.impAt||d.at,a,b));
+    const ca=sum(per,d=>d.total);
+    const cogs=s==='lib'?sum(per,d=>sum(d.lignes,l=>l.qte*l.pa)):0;
+    const conso=-sum(S.mvts.filter(x=>x.sect===s&&x.type==='conso'&&inR(x.at,a,b)),x=>x.qte*x.pa);
+    const autres=s==='imp'?sum(per,d=>d.autresCouts||0):0;
+    const enc=sum(S.trx.filter(t=>t.sect===s&&t.type==='recette'&&inR(t.at,a,b)),t=>t.montant);
+    const depAll=S.trx.filter(t=>t.sect===s&&t.type==='depense'&&t.statut==='valide'&&inR(t.at,a,b));
+    const dep=sum(depAll,t=>t.montant),achats=sum(depAll.filter(t=>t.cat===STOCK_CAT),t=>t.montant),charges=dep-achats;
+    const creances=sum(docs.filter(d=>d.at.slice(0,10)<=b),reste);
+    const treso=caisse(s,b).total;
+    const prod=cogs+conso+autres;
+    m.byS[s]={ca,cogs,conso:conso+autres,enc,dep,achats,charges,creances,treso,mb:ca-prod,res:ca-prod-charges,n:per.length}});
+  ['ca','cogs','conso','enc','dep','achats','charges','creances','treso','mb','res','n'].forEach(k=>m[k]=sum(ss,s=>m.byS[s][k]));
+  return m}
+function periodRange(p,from,to){const t=today(),d=new Date(t+'T12:00');
+  if(p==='jour')return[t,t];
+  if(p==='semaine'){const w=(d.getDay()+6)%7;return[addDays(t,-w),t]}
+  if(p==='mois')return[t.slice(0,8)+'01',t];
+  if(p==='trimestre'){const q=Math.floor(d.getMonth()/3)*3;return[d.getFullYear()+'-'+pad(q+1)+'-01',t]}
+  if(p==='annee')return[t.slice(0,4)+'-01-01',t];
+  return[from||t,to||t]}
+const PER={jour:'Jour',semaine:'Semaine',mois:'Mois',trimestre:'Trimestre',annee:'Année',perso:'Période'};
+
+/* ================= données de démonstration ================= */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seed(){
+  const R=rng(360);const ri=(a,b)=>a+Math.floor(R()*(b-a+1));const pick=a=>a[Math.floor(R()*a.length)];
+  S={v:1,cnt:{},users:[],arts:[],mvts:[],trx:[],vlib:[],pre:[],veau:[],prod:[],pertes:[],imp:[],clot:[],inv:[],audit:[],notifs:[],
+    roles:{resp:{vente:1,encaisser:1,remise:1,stock:1,catalogue:0,production:1,depense:1,cloture:1,valcloture:1,rapports:1},agent:{vente:1,encaisser:1,remise:0,stock:0,catalogue:0,production:1,depense:0,cloture:0,valcloture:0,rapports:0},caissier:{vente:1,encaisser:1,remise:0,stock:0,catalogue:0,production:0,depense:1,cloture:1,valcloture:0,rapports:0}},
+    p:{ent:'NOMA 360',adr:'Quartier Commerce, Rue 12',tel:'+225 07 00 00 00 00',seuil:100000,sensibles:['Salaires','Sous-traitance','Maintenance machines'],livraison:'avance',retardJours:15,stockEauInit:8000,soldes:{lib:{esp:150000,momo:50000},pre:{esp:80000,momo:20000},eau:{esp:120000,momo:30000},imp:{esp:250000,momo:100000}},
+      wa:'Bonjour {client}, votre commande {num} est prête au pressing {ent}. Reste à payer : {reste}. Merci de votre confiance.',
+      tarifsPre:[['Chemise',500],['Pantalon',600],['Costume',2500],['Robe',1000],['Boubou',1500],['Veste',1200],['Drap',1000],['Rideau',1500]].map(([n,p])=>({id:uid(),n,p,actif:true})),
+      prests:['Impression vinyle','Bâche','Étiquettes','Banderole','Cartes de visite','Photo minute','Broderie','T-shirt personnalisé','Casquette','Mug','Sac personnalisé','Impression grand format','Flyers','Affiches','Autocollants'].map(n=>({id:uid(),n,actif:true}))}};
+  const U=(nom,role,sect,pin,valImp)=>{const u={id:uid(),nom,role,sect,pin,actif:true,valImp:!!valImp,at:addDays(today(),-60)};S.users.push(u);return u};
+  const O=U('Propriétaire','owner',null,'0000');
+  const L1=U('Awa Koné','resp','lib','1111'),L2=U('Ibrahim Traoré','caissier','lib','1212');
+  const P1=U('Fatou Diallo','resp','pre','2222'),P2=U('Moussa Sanogo','agent','pre','2323');
+  const E1=U('Kouadio Yao','resp','eau','3333'),E2=U('Salif Bamba','agent','eau','3434');
+  const I1=U('Aminata Coulibaly','resp','imp','4444'),I2=U('Jean-Marc Ouédraogo','agent','imp','4545');
+  const A=(sect,code,nom,cat,pa,pv,fourn,seuil,unite,qte)=>{const a={id:uid(),sect,code,nom,cat,desc:'',pa,pv,fourn,seuil,unite:unite||'unité',qte:0,qteInit:qte,actif:true,dateAppro:addDays(today(),-45)};S.arts.push(a);return a};
+  const libA=[A('lib','LIB-001','Cahier 100 pages','Cahiers',250,400,'Papeterie Centrale',50,'',400),A('lib','LIB-002','Cahier 200 pages','Cahiers',450,700,'Papeterie Centrale',40,'',300),A('lib','LIB-003','Stylo bille bleu (boîte de 50)','Écriture',2500,4000,'Bic Distribution',5,'boîte',40),A('lib','LIB-004','Stylo bille unité','Écriture',60,100,'Bic Distribution',100,'',900),A('lib','LIB-005','Ramette papier A4','Papier',2800,3500,'Papeterie Centrale',15,'ramette',120),A('lib','LIB-006','Calculatrice scientifique','Matériel',6000,9000,'Tech Import',5,'',25),A('lib','LIB-007','Livre de lecture CP','Livres scolaires',1800,2500,'Éditions Savane',10,'',80),A('lib','LIB-008','Manuel de mathématiques 6e','Livres scolaires',3500,4800,'Éditions Savane',10,'',60),A('lib','LIB-009','Cartable enfant','Sacs',5500,8500,'Tech Import',5,'',30),A('lib','LIB-010','Règle 30 cm','Matériel',150,300,'Bic Distribution',30,'',200),A('lib','LIB-011','Crayons de couleur (12)','Écriture',700,1200,'Bic Distribution',20,'boîte',120),A('lib','LIB-012','Dictionnaire français','Livres',7000,10000,'Éditions Savane',3,'',15)];
+  const preA=[A('pre','PRE-C01','Lessive industrielle','Produits',8500,0,'Chimie Pro',5,'sac 10 kg',30),A('pre','PRE-C02','Assouplissant','Produits',3000,0,'Chimie Pro',4,'bidon 5 L',20),A('pre','PRE-C03','Détachant','Produits',2500,0,'Chimie Pro',3,'flacon',15),A('pre','PRE-C04','Cintres','Fournitures',50,0,'Divers',100,'',800),A('pre','PRE-C05','Housses plastiques','Fournitures',40,0,'Divers',100,'',900)];
+  const eauA=[A('eau','EAU-I01','Film plastique alimentaire','Films plastiques',18000,0,'Plastiques de l’Ouest',3,'rouleau',25),A('eau','EAU-I02','Sacs d’emballage (balles)','Emballage',35,0,'Plastiques de l’Ouest',300,'sac',7000),A('eau','EAU-I03','Chlore de traitement','Traitement',4500,0,'Chimie Pro',2,'bidon',12),A('eau','EAU-I04','Cartouches de filtration','Traitement',12000,0,'Hydro Équipement',2,'',8)];
+  const impA=[A('imp','IMP-M01','Vinyle adhésif','Supports',2500,0,'Print Supply',20,'m²',200),A('imp','IMP-M02','Bâche 440 g','Supports',1800,0,'Print Supply',30,'m²',300),A('imp','IMP-M03','Encre éco-solvant','Encres',35000,0,'Print Supply',2,'litre',10),A('imp','IMP-M04','Papier couché 300 g','Papier',9000,0,'Papeterie Centrale',5,'ramette',30),A('imp','IMP-M05','T-shirt blanc','Textiles',1500,0,'Textile Afrique',30,'',200),A('imp','IMP-M06','Mug blanc sublimation','Objets',900,0,'Print Supply',24,'',120),A('imp','IMP-M07','Casquette blanche','Textiles',1200,0,'Textile Afrique',20,'',80),A('imp','IMP-M08','Papier photo','Papier',6500,0,'Print Supply',3,'paquet',20)];
+  const D=45,t0=addDays(today(),-D);
+  const at=(day,h)=>addDays(t0,day)+'T'+pad(h)+':'+pad(ri(0,59))+':00';
+  S.arts.forEach(a=>mvt(a.id,'entree',a.qteInit,'Stock initial','INIT',{u:O.id,at:t0+'T07:00:00'}));
+  const tarifs=S.p.tarifsPre;
+  const clients=['Koffi A.','Mariam S.','Yves K.','Adjoua B.','Hôtel Le Palmier','Paroisse St-Paul','Lycée Moderne','Clinique Espoir','Sékou D.','Nadège T.','Brice O.','Restaurant Le Baobab','Mairie annexe','Pharmacie du Marché','Kadi F.','Samuel N.'];
+  const tel=()=>'+225 0'+ri(1,7)+' '+ri(10,99)+' '+ri(10,99)+' '+ri(10,99)+' '+ri(10,99);
+  for(let day=0;day<=D;day++){
+    const date=addDays(t0,day),isToday=day===D,last=isToday?ri(10,13):19;
+    // librairie
+    for(let k=0;k<ri(4,9);k++){const ls=[];const n=ri(1,3);for(let j=0;j<n;j++){const a=pick(libA);if(a.qte>8&&!ls.some(l=>l.art===a.id))ls.push({art:a.id,qte:ri(1,a.pv<500?6:2),pu:a.pv})}if(!ls.length)continue;
+      const mode=R()<.12?'credit':R()<.35?'momo':'esp';const v=venteLib({lignes:ls,mode,client:mode==='credit'?pick(clients):'',tel:mode==='credit'?tel():'',remise:0},{u:R()<.5?L1.id:L2.id,at:at(day,ri(8,last))});if(mode==='credit'&&R()<.7&&D-day>3)encaisser(v,v.total,'esp',{u:L2.id,at:at(day+ri(1,3),ri(9,17))},'Règlement créance')}
+    if(day%9===4){const a=pick(libA);const q=ri(20,60);const c={u:L1.id,at:at(day,8)};const m=mvt(a.id,'entree',q,'Réception fournisseur','FAC-'+ri(1000,9999),c,{fourn:a.fourn});const dep=depense({sect:'lib',cat:STOCK_CAT,motif:`Achat ${a.nom} ×${q}`,montant:q*a.pa,mode:'esp',ref:m.ref},c,true);dep.appr={u:O.id,at:c.at}}
+    // pressing
+    for(let k=0;k<ri(2,5);k++){const ls=[];const n=ri(1,3);for(let j=0;j<n;j++){const t=pick(tarifs);if(!ls.some(l=>l.cat===t.n))ls.push({cat:t.n,qte:ri(1,5),pu:t.p})}
+      const c={u:R()<.5?P1.id:P2.id,at:at(day,ri(8,last))};const tot=sum(ls,l=>l.qte*l.pu);
+      const d=depotPre({client:pick(clients),tel:tel(),lignes:ls,dateLiv:addDays(date,ri(2,4)),avance:R()<.6?Math.round(tot*.5/100)*100:0,mode:R()<.3?'momo':'esp'},c);
+      const age=D-day;const seqSt=['attente','lavage','repassage','prete','livree'];const steps=Math.min(seqSt.length,age<=0?ri(0,1):age===1?ri(1,3):age<=3?ri(2,4):R()<.03?4:5);
+      for(let s=0;s<steps;s++){const sd=addDays(date,Math.min(age,Math.ceil((s+1)*0.8)));const cc={u:c.u,at:sd+'T'+pad(ri(9,17))+':10:00'};if(seqSt[s]==='livree'&&reste(d)>0)encaisser(d,reste(d),R()<.3?'momo':'esp',cc,'Solde pressing');statutPre(d,seqSt[s],cc)}}
+    if(day%12===2){const a=pick(preA);const c={u:P1.id,at:at(day,8)};mvt(a.id,'conso',-ri(1,3),'Consommation hebdomadaire','',c)}
+    // eau
+    const sach=ri(4200,6200),rej=ri(40,220);prodEau({date,sachets:sach,cartons:Math.floor((sach-rej)/30),parCarton:30,rejets:rej,obs:R()<.15?'Coupure de courant 1 h':''},{u:E1.id,at:date+'T'+(isToday?'09':'17')+':30:00'});
+    for(let k=0;k<ri(4,8);k++){const mode=R()<.18?'credit':R()<.4?'momo':'esp';const dist=pick(['Distributeur Abobo','Boutique Awa','Dépôt Grand Marché','Kiosque Gare','Superette Nour','Distributeur Yopougon']);const q=ri(10,45)*30;if(stockEau()<q)continue;const v=venteEau({client:dist,tel:tel(),qte:q,pu:25,mode},{u:R()<.5?E1.id:E2.id,at:at(day,ri(8,last))});if(mode==='credit'&&R()<.75&&D-day>4)encaisser(v,v.total,R()<.5?'momo':'esp',{u:E1.id,at:at(day+ri(2,4),ri(9,17))},'Règlement créance')}
+    if(R()<.3)perteEau({date,qte:ri(30,180),motif:pick(['Sachets percés au stockage','Casse au chargement','Défaut de soudure détecté'])},{u:E2.id,at:at(day,last)});
+    mvt(eauA[1].id,'conso',-ri(80,120),'Production du jour','',{u:E1.id,at:date+'T17:40:00'});
+    if(day%3===0)mvt(eauA[0].id,'conso',-1,'Production','',{u:E1.id,at:date+'T17:41:00'});
+    if(day%7===1)depense({sect:'eau',cat:pick(['Électricité','Transport','Maintenance','Eau']),motif:'Charge courante',montant:ri(15,60)*1000,mode:'esp'},{u:E1.id,at:at(day,10)},true);
+    // imprimerie
+    for(let k=0;k<ri(1,3);k++){const pr=pick(S.p.prests).n;const q=ri(1,10)*(pr.includes('Cartes')||pr.includes('Flyers')||pr.includes('Étiquettes')?100:pr.includes('Mug')||pr.includes('T-shirt')||pr.includes('Casquette')?5:1);
+      const cout=ri(8,80)*1000,prix=Math.round(cout*(1.4+R()*.8)/500)*500;const c={u:R()<.5?I1.id:I2.id,at:at(day,ri(8,last))};
+      const d=cmdImp({client:pick(clients),tel:tel(),prest:pr,desc:pr+' — '+pick(['logo client fourni','maquette à créer','texte et photo fournis','reprise d’un ancien modèle']),qte:q,dims:pr.includes('Bâche')||pr.includes('grand')||pr.includes('Banderole')?ri(1,4)+' m × '+ri(1,3)+' m':'',coutEst:cout,prix,dateLiv:addDays(date,ri(2,6)),avance:R()<.7?Math.round(prix*.5/500)*500:0,mode:'esp'},c);
+      const age=D-day;if(age===0&&R()<.7)continue;if(age<=1&&R()<.4)continue;
+      const dec=R()<.07?'refusee':R()<.06?'retour':'approuvee';const vc={u:O.id,at:addDays(date,age>0?1:0)+'T08:'+pad(ri(10,50))+':00'};validerImp(d,dec,dec==='refusee'?'Prix trop bas par rapport au coût':dec==='retour'?'Préciser les dimensions':'',vc);
+      if(dec!=='approuvee')continue;d.impAt=vc.at;
+      const flow=['attente_production','en_production','finition','prete','livree'];const due=d.dateLiv<today();const steps=Math.min(5,due?(R()<.12?ri(2,4):5):age<=1?ri(0,1):age<=3?ri(1,3):ri(2,4));
+      for(let s=0;s<steps;s++){const sd=addDays(vc.at,Math.min(age,s));const cc={u:c.u,at:sd+'T'+pad(ri(9,17))+':20:00'};
+        if(flow[s]==='en_production'){const mat=impA.find(a=>pr.includes('Bâche')||pr.includes('Banderole')?a.code==='IMP-M02':pr.includes('vinyle')||pr.includes('Autocollant')||pr.includes('grand')?a.code==='IMP-M01':pr.includes('T-shirt')?a.code==='IMP-M05':pr.includes('Mug')?a.code==='IMP-M06':pr.includes('Casquette')?a.code==='IMP-M07':pr.includes('Photo')?a.code==='IMP-M08':a.code==='IMP-M04');const qq=Math.min(mat.qte,Math.max(1,Math.round(cout*.5/mat.pa)));if(qq>0)mvt(mat.id,'conso',-qq,'Consommation commande',d.num,cc)}
+        if(flow[s]==='livree'&&reste(d)>0)encaisser(d,reste(d),R()<.4?'momo':'esp',cc,'Solde imprimerie');
+        statutImp(d,flow[s],cc)}
+      if(d.statut==='livree')d.autresCouts=ri(1,8)*1000}
+    if(day%10===5)depense({sect:'imp',cat:pick(['Électricité','Transport']),motif:'Charge courante',montant:ri(20,70)*1000,mode:'esp'},{u:I1.id,at:at(day,11)},true);
+    if(day%15===0){SK.forEach(s=>depense({sect:s,cat:'Électricité',motif:'Facture électricité',montant:s==='eau'?ri(80,95)*1000:ri(20,45)*1000,mode:'momo'},{u:O.id,at:at(day,9)}))}
+    if(date.slice(8)==='01')SK.forEach(s=>depense({sect:s,cat:s==='eau'?'Main-d’œuvre':'Salaires',motif:'Salaires du mois précédent',montant:{lib:180000,pre:150000,eau:260000,imp:320000}[s],mode:'momo'},{u:O.id,at:date+'T09:00:00'}));
+    // clôtures journalières (jours passés)
+    if(!isToday)SK.forEach(s=>{const th=caisse(s,date).esp;const ec=R()<.12?-ri(1,10)*500:0;const u={lib:L1,pre:P1,eau:E1,imp:I1}[s];S.clot.push({id:uid(),num:nextNum('CLO-'+s.toUpperCase(),date+'T20:00'),sect:s,date,at:date+'T19:45:00',u:u.id,theo:th,phys:th+ec,ecart:ec,obs:ec?'Monnaie manquante':'',statut:day<D-2?'validee':'transmise',val:day<D-2?{u:O.id,at:addDays(date,1)+'T08:05:00'}:null})});
+  }
+  // quelques éléments en attente aujourd'hui
+  SEEDING=false;
+  SEEDING=true;const c1={u:I1.id,at:today()+'T08:40:00'};
+  S.trx.push({id:uid(),num:nextNum('DEP',c1.at),at:c1.at,sect:'imp',type:'depense',cat:'Maintenance machines',motif:'Remplacement tête d’impression traceur',montant:185000,mode:'esp',u:I1.id,ref:'',justif:null,statut:'attente'});
+  S.trx.push({id:uid(),num:nextNum('DEP',c1.at),at:today()+'T09:15:00',sect:'eau',type:'depense',cat:'Maintenance',motif:'Révision de la soudeuse',montant:120000,mode:'esp',u:E1.id,ref:'',justif:null,statut:'attente'});
+  S.imp.filter(d=>d.statut==='attente_validation').forEach(d=>S.notifs.push({id:uid(),at:d.at,msg:`Commande d’impression à valider : ${d.num} — ${d.client}, ${d.prest}, ${F(d.prix)}`,to:'owner',sect:'imp',link:'imprimerie',level:'warn',lu:false}));
+  S.trx.filter(t=>t.statut==='attente').forEach(t=>S.notifs.push({id:uid(),at:t.at,msg:`Dépense à valider : ${t.num} — ${SECT[t.sect].n}, ${t.cat}, ${F(t.montant)} (${uname(t.u)})`,to:'owner',sect:t.sect,link:'finances',level:'warn',lu:false}));
+  S.clot.filter(c=>c.ecart&&c.statut==='transmise').forEach(c=>S.notifs.push({id:uid(),at:c.at,msg:`Écart de caisse ${SECT[c.sect].n} le ${fd(c.date)} : ${F(c.ecart)}`,to:'owner',sect:c.sect,link:'finances',level:'bad',lu:false}));
+  S.arts.filter(a=>a.qte<=a.seuil).forEach(a=>S.notifs.push({id:uid(),at:now(),msg:`Stock critique : ${a.nom} — ${N(a.qte)} restant(s)`,to:'owner',sect:a.sect,link:'stocks',level:'warn',lu:false}));
+  S.audit.push({id:uid(),at:now(),u:O.id,action:'Initialisation',sect:'',detail:'Chargement des données fictives de démonstration (45 jours)',avant:null,apres:null});
+}
+
+/* ================= interface : coquille ================= */
+const app=$('#app'),dlg=$('#dlg');
+let ROUTE='dashboard';const TAB={};const UI={df:{per:'mois',sect:'all',from:'',to:''},cart:[],preF:'actifs',impF:'actives',calM:today().slice(0,7),rep:{type:'jour',date:today(),sect:'all',from:'',to:''},invS:null,trxF:'all',audF:{u:'',s:'',q:''}};
+const NAV=[['dashboard','Tableau de bord'],['g','Secteurs'],['librairie','Librairie','lib'],['pressing','Pressing','pre'],['eau','Eau en sachet','eau'],['imprimerie','Imprimerie','imp'],['g','Gestion'],['stocks','Stocks'],['finances','Finances'],['rapports','Rapports'],['notifications','Notifications'],['synchronisation','Synchronisation'],['g','Administration'],['collaborateurs','Collaborateurs'],['historique','Historique'],['parametres','Paramètres']];
+function allowed(r){if(!ME)return false;if(isOwner())return true;
+  const sr={librairie:'lib',pressing:'pre',eau:'eau',imprimerie:'imp'}[r];if(sr)return sr===ME.sect;
+  if(r==='rapports')return can('rapports');
+  if(r==='finances')return can('depense')||can('cloture')||can('encaisser');
+  return['dashboard','stocks','notifications','synchronisation'].includes(r)}
+const myNotifs=()=>S.notifs.filter(n=>isOwner()?n.to==='owner':n.to===ME.id);
+function toast(m,k){const d=document.createElement('div');d.textContent=m;if(k)d.className=k;const T=$('#toast');T.append(d);while(T.children.length>3)T.firstChild.remove();setTimeout(()=>d.remove(),k==='bad'?6000:3500)}
+function go(r){location.hash=r}
+function render(){
+  if(!ME){renderLogin();return}
+  const h=location.hash.slice(1);ROUTE=NAV.some(n=>n[0]===h)&&allowed(h)?h:'dashboard';
+  const nb=myNotifs().filter(n=>!n.lu).length,pc=S.outbox.filter(o=>o.status==='attente').length,off=OFF();
+  const vis=NAV.filter(n=>n[0]==='g'||allowed(n[0]));const nav=vis.filter((n,i)=>n[0]!=='g'||(vis[i+1]&&vis[i+1][0]!=='g'));
+  const y=scrollY;
+  app.innerHTML=`<aside><div class="brand">NOMA 360<small>Business Management</small></div><nav>${nav.map(n=>n[0]==='g'?`<div class="grp">${n[1]}</div>`:`<a href="#${n[0]}" class="${ROUTE===n[0]?'on':''}">${n[2]?`<span class="dot" style="background:${SECT[n[2]].c}"></span>`:''}${n[1]}${n[0]==='notifications'&&nb?`<span class="cnt">${nb}</span>`:''}${n[0]==='synchronisation'&&pc?`<span class="cnt">${pc}</span>`:''}</a>`).join('')}</nav>
+  <div class="me"><b>${esc(ME.nom)}</b><span>${ROLES[ME.role]}${ME.sect?' · '+SECT[ME.sect].n:''}</span><span class="st ${off?'off':''}"><i></i>${off?'Hors connexion':'En ligne'} · appareil ${esc(S.dev)}</span><button data-a="logout">Changer d’utilisateur</button></div></aside><main id="main">${off?`<div class="net off"><span class="sp"><b>Hors connexion</b> — ${pc} opération(s) enregistrée(s) sur cet appareil, en attente d’envoi. Validations, annulations, transferts et paramètres exigent le réseau.</span>${S.offline?`<button class="btn s" data-a="netToggle">Rétablir le réseau</button>`:''}<a class="btn s" href="#synchronisation">Détails</a></div>`:pc?`<div class="net"><span class="sp"><b>${pc}</b> opération(s) saisie(s) hors connexion en attente d’envoi.</span><button class="btn s p" data-a="sync">Synchroniser</button></div>`:''}${V[ROUTE]()}<p class="foot">Démonstrateur NOMA 360 — données fictives, enregistrées sur cet appareil uniquement. Montants en FCFA.</p></main>`;
+  scrollTo(0,ROUTE===render.last?y:0);render.last=ROUTE}
+const tabs=(r,list)=>{const cur=TAB[r]&&list.some(t=>t[0]===TAB[r])?TAB[r]:list[0][0];TAB[r]=cur;return[cur,`<div class="tabs" role="tablist">${list.map(t=>`<a href="#${r}" data-a="tab" data-r="${r}" data-t="${t[0]}" class="${t[0]===cur?'on':''}">${t[1]}</a>`).join('')}</div>`]};
+const head=(t,sub,act)=>`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${act?`<div class="row">${act}</div>`:''}</div>`;
+const kpi=(l,v,s,cls)=>`<div class="kpi ${cls||''}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+const tag=(t,k)=>`<span class="tag ${k||''}">${esc(t)}</span>`;
+const sect=s=>s?`<span class="sw" style="background:${SECT[s].c}"></span>${SECT[s].n}`:'—';
+function table(cols,rows,o={}){
+  if(!rows.length)return`<p class="mute">${o.empty||'Aucun élément.'}</p>`;
+  const lim=o.limit||300;const more=rows.length>lim;
+  return`${o.search!==false?`<div class="row" style="margin-bottom:8px"><input type="search" placeholder="Rechercher…" data-filter style="max-width:320px"><span class="mute small">${rows.length} ligne(s)${more?` · ${lim} affichées`:''}</span></div>`:''}<div class="scroll"><table class="${o.stack===false?'':'stack'}"><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}" data-sort>${c.l}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,lim).map(r=>`<tr class="${o.cls?o.cls(r):''}">${cols.map(c=>`<td class="${c.n?'n':''}" ${c.v?`data-v="${c.v(r)}"`:''}>${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function bars(items,fmt){const mx=Math.max(1,...items.map(i=>Math.abs(i.v)));return`<div class="bars">${items.map(i=>`<div class="bar"><span>${i.l}</span><div class="t"><i style="width:${Math.max(.5,Math.abs(i.v)/mx*100)}%;background:${i.c||'var(--pri)'}"></i></div><b>${(fmt||N)(i.v)}</b></div>`).join('')}</div>`}
+function pairBars(items){const mx=Math.max(1,...items.flatMap(i=>[i.a,i.b]));return`<div class="bars">${items.map(i=>`<div class="bar"><span>${i.l}</span><div><div class="t"><i style="width:${Math.max(.5,i.a/mx*100)}%;background:var(--ok)"></i></div><div class="t" style="margin-top:3px"><i style="width:${Math.max(.5,i.b/mx*100)}%;background:var(--warn)"></i></div></div><b class="small">${N(i.a)}<br><span class="mute">${N(i.b)}</span></b></div>`).join('')}</div><div class="legend"><span><span class="sw" style="background:var(--ok)"></span>Encaissements</span><span><span class="sw" style="background:var(--warn)"></span>Dépenses</span></div>`}
+function stackCols(keys,series,labels,colors,fmt){const tot=keys.map((_,i)=>sum(series,s=>s.d[i]));const mx=Math.max(1,...tot);const step=Math.ceil(keys.length/10);
+  return`<div class="cols">${keys.map((k,i)=>`<div title="${esc(labels[i])} : ${(fmt||N)(tot[i])}">${series.map(s=>`<i style="height:${s.d[i]/mx*100}%;background:${s.c}"></i>`).join('')}</div>`).join('')}</div><div class="xl">${keys.map((k,i)=>`<span>${i%step===0?esc(labels[i]):''}</span>`).join('')}</div>${colors?`<div class="legend">${series.map(s=>`<span><span class="sw" style="background:${s.c}"></span>${esc(s.n)}</span>`).join('')}</div>`:''}`}
+
+/* ---------- modale générique ---------- */
+let DLG={};
+function modal(title,body,foot,o={}){DLG=o;dlg.innerHTML=`<div class="dh"><h2>${title}</h2><button class="x" data-a="close" aria-label="Fermer">×</button></div><form class="db" id="mf" novalidate>${body}</form>${foot!==null?`<div class="df">${foot||''}</div>`:''}`;if(!dlg.open)dlg.showModal();const f=dlg.querySelector('input:not([type=hidden]):not([readonly]),select,textarea');if(f&&o.focus!==false)f.focus()}
+const closeM=()=>{dlg.open&&dlg.close();DLG={}};
+function confirmBox(title,msg,fn,o={}){modal(title,`<p>${msg}</p>${o.motif?`<label>${o.motif}<textarea name="motif" required></textarea></label>`:''}`,`<button class="btn" data-a="close" type="button">Annuler</button><button class="btn ${o.k||'p'}" data-a="mok" type="button">${o.ok||'Confirmer'}</button>`,{ok:fn})}
+const fv=()=>Object.fromEntries(new FormData($('#mf')).entries());
+function fld(k,l,t,o={}){const v=o.v??'';const req=o.req?'required':'';const cls=o.full?'full':'';
+  if(t==='select')return`<label class="${cls}">${l}<select name="${k}" ${req} ${o.attr||''}>${o.opts.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
+  if(t==='textarea')return`<label class="${cls}">${l}<textarea name="${k}" ${req}>${esc(v)}</textarea></label>`;
+  if(t==='file')return`<label class="${cls}">${l}<input type="file" name="${k}" ${o.attr||''}></label>`;
+  return`<label class="${cls}">${l}<input type="${t||'text'}" name="${k}" value="${esc(v)}" ${req} ${t==='number'?'min="0" step="any" inputmode="decimal"':''} ${o.attr||''}></label>`}
+async function readFiles(input,maxKB=400){const out=[];for(const f of input?.files||[]){const o={name:f.name,size:f.size,type:f.type};if(f.size<=maxKB*1024)o.data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(f)});out.push(o)}return out}
+const fileLinks=fs=>(fs||[]).map(f=>f.data&&/^data:image\//.test(f.data)?`<a href="#" data-a="viewfile" data-src="${esc(f.data)}" data-n="${esc(f.name)}">${esc(f.name)}</a>`:esc(f.name)+(f.data?'':' <span class="mute small">(nom seul, fichier trop lourd pour la démo)</span>')).join(', ')||'—';
+function need(cond,msg){if(!cond){toast(msg,'bad');throw new Error('stop')}}
+
+/* ================= vues ================= */
+const V={};
+function periodBar(){const f=UI.df;return`<div class="card" style="margin-bottom:16px"><div class="row"><div class="chips">${Object.entries(PER).map(([k,l])=>`<button type="button" data-a="per" data-p="${k}" class="${f.per===k?'on':''}">${l}</button>`).join('')}</div>${f.per==='perso'?`<input type="date" data-a2="from" value="${f.from}" style="max-width:170px" aria-label="Du"><input type="date" data-a2="to" value="${f.to}" style="max-width:170px" aria-label="Au">`:''}<span class="sp"></span>${isOwner()?`<select data-a2="sect" style="max-width:200px" aria-label="Secteur"><option value="all">Tous les secteurs</option>${SK.map(s=>`<option value="${s}" ${f.sect===s?'selected':''}>${SECT[s].n}</option>`).join('')}</select>`:''}</div></div>`}
+const scopeS=()=>isOwner()?(UI.df.sect==='all'?SK:[UI.df.sect]):[ME.sect];
+
+V.dashboard=()=>{
+  const ss=scopeS(),[a,b]=periodRange(UI.df.per,UI.df.from,UI.df.to),m=metrics(ss,a,b);
+  const pre=S.pre.filter(()=>ss.includes('pre')),imp=S.imp.filter(()=>ss.includes('imp'));
+  const recues=pre.filter(d=>inR(d.at,a,b)).length+imp.filter(d=>inR(d.at,a,b)).length;
+  const attVal=imp.filter(d=>d.statut==='attente_validation').length;
+  const enProd=pre.filter(d=>['attente','lavage','repassage','receptionnee'].includes(d.statut)).length+imp.filter(d=>['validee','attente_production','en_production','finition'].includes(d.statut)).length;
+  const pretes=pre.filter(d=>d.statut==='prete').length+imp.filter(d=>d.statut==='prete').length;
+  const livrees=pre.filter(d=>d.livAt&&inR(d.livAt,a,b)).length+imp.filter(d=>d.livAt&&inR(d.livAt,a,b)).length;
+  const nVentes=(ss.includes('lib')?S.vlib.filter(d=>!d.annule&&inR(d.at,a,b)).length:0)+(ss.includes('eau')?S.veau.filter(d=>!d.annule&&inR(d.at,a,b)).length:0);
+  const nClot=S.clot.filter(c=>ss.includes(c.sect)&&c.date>=a&&c.date<=b).length;
+  const arts=S.arts.filter(x=>ss.includes(x.sect)&&x.actif),sous=arts.filter(x=>x.qte>0&&x.qte<=x.seuil),rupt=arts.filter(x=>x.qte<=0);
+  // série CA
+  const days=dayDiff(a,b)+1,byMonth=days>62;const keys=[];
+  if(byMonth){let k=a.slice(0,7);while(k<=b.slice(0,7)){keys.push(k);const[y,mo]=k.split('-').map(Number);k=mo===12?(y+1)+'-01':y+'-'+pad(mo+1)}}else for(let i=0;i<days;i++)keys.push(addDays(a,i));
+  const docs=docsAll();
+  const series=ss.map(s=>({n:SECT[s].n,c:SECT[s].c,d:keys.map(k=>sum(docs.filter(d=>d.sect===s&&(d.impAt||d.at).startsWith(k)&&inR(d.impAt||d.at,a,b)),d=>d.total))}));
+  const labels=keys.map(k=>byMonth?['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+k.slice(5)-1]:k.slice(8)+'/'+k.slice(5,7));
+  // évolution valeur de stock
+  const sKeys=keys.length>40?keys.filter((_,i)=>i%Math.ceil(keys.length/40)===0):keys;
+  const mv=S.mvts.filter(x=>ss.includes(x.sect));const valNow=sum(arts,x=>x.qte*x.pa);
+  const stockSer=[{n:'Valeur du stock',c:'var(--pri)',d:sKeys.map(k=>{const end=byMonth?k+'-31':k;return valNow-sum(mv.filter(x=>x.at.slice(0,10)>end),x=>x.qte*x.pa)})}];
+  // activité collaborateurs
+  const act={};const add=(u,at)=>{if(inR(at,a,b))act[u]=(act[u]||0)+1};
+  [...S.vlib,...S.pre,...S.veau,...S.imp].filter(d=>ss.includes(d.sect)).forEach(d=>add(d.u,d.at));S.trx.filter(t=>ss.includes(t.sect)).forEach(t=>add(t.u,t.at));S.mvts.filter(x=>ss.includes(x.sect)&&x.type!=='vente').forEach(x=>add(x.u,x.at));if(ss.includes('eau'))S.prod.forEach(p=>add(p.u,p.at));
+  const actives=S.users.filter(u=>u.actif&&(u.role==='owner'||ss.includes(u.sect))).length;
+  // alertes
+  const al=[];
+  if(isOwner()){
+    if(attVal)al.push(['warn',`${attVal} commande(s) d’impression en attente de votre validation`,'imprimerie']);
+    const depA=S.trx.filter(t=>t.statut==='attente').length;if(depA)al.push(['warn',`${depA} dépense(s) à valider avant décaissement`,'finances']);
+    const ec=S.clot.filter(c=>c.ecart&&c.statut==='transmise').length;if(ec)al.push(['bad',`${ec} clôture(s) avec écart de caisse à examiner`,'finances']);
+    const tc=S.clot.filter(c=>c.statut==='transmise').length;if(tc)al.push(['pri',`${tc} clôture(s) journalière(s) transmise(s) à valider`,'finances']);
+  }
+  const pcs=S.outbox.filter(o=>o.status==='attente').length;if(pcs)al.push(['warn',`${pcs} opération(s) saisie(s) hors connexion pas encore synchronisée(s)`,'synchronisation']);
+  const cfs=S.conflits.filter(c=>!c.res&&ss.includes(c.sect)).length;if(cfs)al.push(['bad',`${cfs} conflit(s) de synchronisation à régulariser`,'synchronisation']);
+  if(rupt.length)al.push(['bad',`${rupt.length} article(s) en rupture de stock`,'stocks']);
+  if(sous.length)al.push(['warn',`${sous.length} article(s) sous le seuil minimum`,'stocks']);
+  const lateP=pre.filter(d=>d.statut!=='livree'&&d.dateLiv<today()&&d.statut!=='prete').length;if(lateP)al.push(['bad',`${lateP} commande(s) pressing en retard de livraison`,'pressing']);
+  const oldP=pre.filter(d=>d.statut==='prete'&&d.preteAt&&dayDiff(d.preteAt,today())>=S.p.retardJours).length;if(oldP)al.push(['warn',`${oldP} commande(s) pressing prêtes non récupérées depuis ${S.p.retardJours} jours ou plus`,'pressing']);
+  const lateI=imp.filter(d=>IMP_OK.includes(d.statut)&&d.statut!=='livree'&&d.dateLiv<today()).length;if(lateI)al.push(['bad',`${lateI} commande(s) d’impression en retard`,'imprimerie']);
+  const stl={};[...pre.map(d=>['Pressing',d.statut==='livree'?'Livrées':d.statut==='prete'?'Prêtes':d.statut==='receptionnee'?'Reçues':'En traitement']),...imp.map(d=>['Imprimerie',d.statut==='livree'?'Livrées':d.statut==='prete'?'Prêtes':d.statut==='attente_validation'?'À valider':['refusee','annulee','a_modifier'].includes(d.statut)?'Refusées / annulées':'En production'])].forEach(([s,k])=>stl[k]=(stl[k]||0)+1);
+  return head(isOwner()?'Tableau de bord général':'Tableau de bord — '+SECT[ME.sect].n,`${PER[UI.df.per]} : du ${fd(a)} au ${fd(b)} · ${ss.length===4?'4 secteurs':ss.map(s=>SECT[s].n).join(', ')}`)+periodBar()+
+  (al.length?`<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">À traiter</h3>${al.map(x=>`<div class="alert ${x[0]}"><span class="sp">${x[1]}</span><a class="btn s" href="#${x[2]}">Ouvrir</a></div>`).join('')}</div>`:'')+
+  `<div class="grid">${kpi('Chiffre d’affaires',F(m.ca),`${m.n} vente(s) / commande(s)`,'hero')}${kpi('Encaissements reçus',F(m.enc),'sommes réellement perçues')}${kpi('Dépenses validées',F(m.dep),'dont achats de stock '+N(m.achats))}${kpi('Trésorerie disponible',F(m.treso),'caisses au '+fd(b))}${kpi('Créances clients',F(m.creances),'reste à recouvrer')}${kpi('Résultat opérationnel estimatif',`<span style="color:${m.res<0?'var(--bad)':'var(--ok)'}">${F(m.res)}</span>`,'CA − coûts − charges')}</div>
+  <div class="g2 mt"><div class="card"><h3>Évolution du chiffre d’affaires</h3><p class="mute small">${byMonth?'Par mois':'Par jour'}, par secteur</p>${stackCols(keys,series,labels,true,F)}</div>
+  <div class="card"><h3>Encaissements et dépenses par secteur</h3><p class="mute small">Sur la période</p>${pairBars(ss.map(s=>({l:sect(s),a:m.byS[s].enc,b:m.byS[s].dep})))}</div></div>
+  ${ss.length>1?`<div class="card mt"><h3 style="margin-bottom:10px">Résultats estimatifs par secteur</h3>${table([{l:'Secteur',f:r=>sect(r)},{l:'CA',n:1,f:r=>N(m.byS[r].ca)},{l:'Encaissé',n:1,f:r=>N(m.byS[r].enc)},{l:'Dépenses',n:1,f:r=>N(m.byS[r].dep)},{l:'Marge brute',n:1,f:r=>N(m.byS[r].mb)},{l:'Résultat estimatif',n:1,f:r=>`<b style="color:${m.byS[r].res<0?'var(--bad)':'inherit'}">${N(m.byS[r].res)}</b>`},{l:'Créances',n:1,f:r=>N(m.byS[r].creances)},{l:'Trésorerie',n:1,f:r=>N(m.byS[r].treso)}],ss,{search:false})}</div>`:''}
+  <h2 class="mt" style="margin:22px 0 12px">Opérations et stocks</h2>
+  <div class="grid">${kpi('Commandes reçues',N(recues),'pressing + imprimerie, période')}${kpi('En attente de validation',N(attVal),'imprimerie')}${kpi('En traitement / production',N(enProd),'actuellement')}${kpi('Prêtes',N(pretes),'à récupérer ou livrer')}${kpi('Livrées',N(livrees),'sur la période')}${kpi('Ventes enregistrées',N(nVentes),'librairie + eau')}${kpi('Clôtures journalières',N(nClot),'sur la période')}${kpi('Articles sous le seuil',`<span style="color:var(--warn)">${sous.length}</span>`,`${rupt.length} en rupture`)}${kpi('Collaborateurs actifs',N(actives),'')}</div>
+  <div class="g2 mt"><div class="card"><h3 style="margin-bottom:10px">Suivi des commandes (état actuel)</h3>${bars(Object.entries(stl).map(([l,v])=>({l:esc(l),v,c:l==='À valider'?'var(--warn)':l.startsWith('Refus')?'var(--bad)':l==='Livrées'?'var(--ok)':'var(--pri)'})))}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Activité des collaborateurs</h3><p class="mute small">Opérations enregistrées sur la période</p>${bars(Object.entries(act).sort((x,y)=>y[1]-x[1]).map(([u,v])=>({l:esc(uname(u)),v,c:SECT[user(u)?.sect]?.c})))}</div></div>
+  <div class="card mt"><h3>Évolution de la valeur des stocks</h3><p class="mute small">Marchandises, consommables et intrants valorisés au prix d’achat</p>${stackCols(sKeys,stockSer,sKeys.map(k=>byMonth?k:k.slice(8)+'/'+k.slice(5,7)),false,F)}</div>`};
+
+/* ---------- Librairie ---------- */
+V.librairie=()=>{const[t,tb]=tabs('librairie',[['vente','Nouvelle vente'],['ventes','Ventes'],['articles','Articles'],['entrees','Entrées de stock'],['cloture','Clôture journalière']]);
+  return head('Librairie','Ventes, catalogue, approvisionnements et clôture de caisse')+tb+({vente:libVente,ventes:()=>ventesList('lib'),articles:()=>artList('lib'),entrees:()=>entrees('lib'),cloture:()=>cloture('lib')}[t])()};
+function libVente(){
+  if(!can('vente'))return`<p class="mute">Votre profil ne permet pas d’enregistrer des ventes.</p>`;
+  const arts=S.arts.filter(a=>a.sect==='lib'&&a.actif);const cart=UI.cart;const st=sum(cart,l=>l.qte*l.pu);
+  return`<div class="g2"><div class="card"><h3 style="margin-bottom:12px">Ajouter un article</h3><div class="form">
+  <label class="full">Article<select id="pa">${arts.map(a=>`<option value="${a.id}" ${a.qte<=0&&!OFF()?'disabled':''}>${esc(a.code)} — ${esc(a.nom)} · ${F(a.pv)} · stock ${N(a.qte)}</option>`).join('')}</select></label>
+  <label>Quantité<input id="pq" type="number" min="1" value="1" inputmode="numeric"></label><div style="align-self:end"><button class="btn p" data-a="cartAdd" type="button" style="width:100%">Ajouter au panier</button></div></div></div>
+  <div class="card"><h3 style="margin-bottom:12px">Panier</h3>${cart.length?`<table><thead><tr><th>Article</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th><th></th></tr></thead><tbody>${cart.map((l,i)=>`<tr><td>${esc(art(l.art).nom)}</td><td class="n">${l.qte}</td><td class="n">${N(l.pu)}</td><td class="n">${N(l.qte*l.pu)}</td><td><button class="btn s" data-a="cartDel" data-i="${i}" type="button" aria-label="Retirer">×</button></td></tr>`).join('')}</tbody></table>
+  <form id="vf" class="form mt">${can('remise')?fld('remise','Remise accordée (FCFA)','number',{v:0}):''}${fld('mode','Mode de paiement','select',{opts:Object.entries(MODES)})}${fld('client','Client (obligatoire si crédit)','text')}${fld('tel','Téléphone','tel')}${fld('avance','Avance (si crédit)','number',{v:0})}</form>
+  <div class="row mt"><b style="font:700 22px var(--hf)">Total : ${F(st)}</b><span class="sp"></span><button class="btn" data-a="cartClear" type="button">Vider</button><button class="btn ok" data-a="venteLib" type="button">Valider la vente</button></div>`:'<p class="mute">Le panier est vide. Ajoutez des articles à gauche.</p>'}</div></div>`}
+function ventesList(s){
+  const list=(s==='lib'?S.vlib:S.veau).slice().reverse();
+  return`<div class="card">${table([{l:'N°',f:d=>`<b>${esc(d.num)}</b>`},{l:'Date',f:d=>fd(d.at)},{l:'Client',f:d=>esc(d.client||'Client comptoir')},{l:s==='lib'?'Articles':'Sachets',f:d=>s==='lib'?esc(d.lignes.map(l=>l.qte+' × '+l.nom).join(', ')):N(d.qte)},{l:'Total',n:1,f:d=>N(d.total),v:d=>d.total},{l:'Payé',n:1,f:d=>N(paid(d)),v:d=>paid(d)},{l:'Reste',n:1,f:d=>reste(d)?`<b style="color:var(--warn)">${N(reste(d))}</b>`:'0',v:d=>reste(d)},{l:'Mode',f:d=>(d.annule?tag('Annulée','bad'):tag(MODES[d.mode],d.mode==='credit'?'warn':''))+pendTag(d)},{l:'Agent',f:d=>esc(uname(d.u))},{l:'',f:d=>`<div class="row"><button class="btn s" data-a="ticket" data-id="${d.id}">${s==='lib'?'Ticket':'Reçu'}</button>${!d.annule&&reste(d)&&can('encaisser')?`<button class="btn s ok" data-a="payDoc" data-id="${d.id}">Encaisser</button>`:''}${!d.annule&&isOwner()?`<button class="btn s" data-a="annulVente" data-id="${d.id}">Annuler</button>`:''}</div>`}],list,{cls:d=>d.annule?'x':''})}</div>`}
+function artList(s){
+  const list=S.arts.filter(a=>a.sect===s);
+  return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">${s==='lib'?'Catalogue des articles':'Consommables et intrants'}</h3>${can('catalogue')?`<button class="btn p" data-a="artForm" data-s="${s}">Nouvel article</button>`:''}${can('stock')?`<button class="btn" data-a="entreeForm" data-s="${s}">Entrée de stock</button>`:''}</div>
+  ${table([{l:'Code',f:a=>esc(a.code)},{l:'Désignation',f:a=>`<b>${esc(a.nom)}</b>${a.actif?'':' '+tag('inactif')}`},{l:'Catégorie',f:a=>esc(a.cat)},{l:'Disponible',n:1,f:a=>`${N(a.qte)} <span class="mute small">${esc(a.unite)}</span>`,v:a=>a.qte},{l:'Seuil',n:1,f:a=>N(a.seuil),v:a=>a.seuil},{l:'Prix achat',n:1,f:a=>N(a.pa),v:a=>a.pa},...(s==='lib'?[{l:'Prix vente',n:1,f:a=>N(a.pv),v:a=>a.pv}]:[]),{l:'Fournisseur',f:a=>esc(a.fourn)},{l:'État',f:a=>a.qte<=0?tag('Rupture','bad'):a.qte<=a.seuil?tag('Sous le seuil','warn'):tag('OK','ok')},{l:'',f:a=>can('catalogue')?`<button class="btn s" data-a="artForm" data-s="${s}" data-id="${a.id}">Modifier</button>`:''}],list)}</div>`}
+function entrees(s){
+  const list=S.mvts.filter(m=>m.sect===s&&m.type==='entree').reverse();
+  return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Réceptions enregistrées</h3>${can('stock')?`<button class="btn p" data-a="entreeForm" data-s="${s}">Nouvelle entrée</button>`:''}</div>${table([{l:'Date',f:m=>fd(m.at)},{l:'Article',f:m=>esc(art(m.art)?.nom)},{l:'Quantité',n:1,f:m=>N(m.qte),v:m=>m.qte},{l:'Prix achat',n:1,f:m=>N(m.pa)},{l:'Montant',n:1,f:m=>N(m.qte*m.pa),v:m=>m.qte*m.pa},{l:'Fournisseur',f:m=>esc(m.fourn||art(m.art)?.fourn)},{l:'Facture',f:m=>esc(m.ref)},{l:'Justificatif',f:m=>m.justif?fileLinks(m.justif):'—'},{l:'Agent',f:m=>esc(uname(m.u))}],list)}</div>`}
+
+/* ---------- clôture (tous secteurs) ---------- */
+function cloture(s){
+  const date=UI['clD'+s]||today();const done=S.clot.find(c=>c.sect===s&&c.date===date);
+  const r=clotRecap(s,date);
+  const hist=S.clot.filter(c=>c.sect===s).slice().reverse();
+  return`<div class="card"><div class="row"><h3 class="sp">Situation du ${fd(date)}</h3><input type="date" value="${date}" data-a2="clD${s}" style="max-width:180px" aria-label="Date de clôture" max="${today()}"></div>
+  ${r.html}
+  <div class="grid mt">${kpi('Solde espèces à l’ouverture',F(r.open))}${kpi('Encaissements espèces',F(r.encEsp),'mobile money : '+N(r.encMomo))}${kpi('Décaissements espèces',F(r.decEsp))}${kpi('Solde théorique de caisse',F(r.theo),'espèces','hero')}</div>
+  ${done?`<div class="alert ${done.ecart?'bad':'ok'} mt">Clôture ${esc(done.num)} transmise par ${esc(uname(done.u))} le ${fd(done.at)} — physique déclaré ${F(done.phys)}, écart <b>${F(done.ecart)}</b> · ${done.statut==='validee'?'validée':'en attente de validation'}</div>`:
+  can('cloture')?`<form class="form mt" id="cf">${fld('phys','Solde physique compté (espèces)','number',{req:1})}${fld('obs','Observations','text')}<div style="align-self:end"><button class="btn ok" type="button" data-a="clotSend" data-s="${s}" data-d="${date}" style="width:100%">Transmettre la clôture</button></div></form>`:`<p class="mute mt">Votre profil ne permet pas de clôturer la caisse.</p>`}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Historique des clôtures</h3>${clotTable(hist)}</div>`}
+function clotRecap(s,date){
+  const open=caisse(s,addDays(date,-1)).esp,end=caisse(s,date);const prev=caisse(s,addDays(date,-1));
+  const r={open,encEsp:end.encEsp-prev.encEsp,encMomo:end.encMomo-prev.encMomo,decEsp:end.decEsp-prev.decEsp+(end.trOut-prev.trOut)-(end.trIn-prev.trIn),theo:end.esp};
+  const day=x=>x.at.slice(0,10)===date;
+  const ca=sum(docsAll().filter(d=>d.sect===s&&(d.impAt||d.at).slice(0,10)===date),d=>d.total);
+  const dep=sum(S.trx.filter(t=>t.sect===s&&t.type==='depense'&&t.statut==='valide'&&day(t)),t=>t.montant);
+  let html=`<div class="grid mt">${kpi('Chiffre d’affaires du jour',F(ca))}${kpi('Dépenses du jour',F(dep))}`;
+  if(s==='lib'){const vs=S.vlib.filter(d=>!d.annule&&day(d));html+=kpi('Ventes',N(vs.length))+'</div>';
+    const rows=S.arts.filter(a=>a.sect==='lib').map(a=>{const after=S.mvts.filter(m=>m.art===a.id&&m.at.slice(0,10)>date);const fin=a.qte-sum(after,m=>m.qte);const dm=S.mvts.filter(m=>m.art===a.id&&day(m));const ent=sum(dm.filter(m=>m.qte>0),m=>m.qte),sor=-sum(dm.filter(m=>m.qte<0),m=>m.qte);const vend=sum(vs.flatMap(v=>v.lignes).filter(l=>l.art===a.id),l=>l.qte);return{a,ini:fin-ent+sor,ent,sor,fin,vend,ca:sum(vs.flatMap(v=>v.lignes).filter(l=>l.art===a.id),l=>l.qte*l.pu)}}).filter(r=>r.ent||r.sor||r.vend);
+    html+=`<h3 class="mt" style="margin:16px 0 8px">Mouvements de stock du jour</h3>`+table([{l:'Article',f:r=>esc(r.a.nom)},{l:'Stock initial',n:1,f:r=>N(r.ini)},{l:'Entrées',n:1,f:r=>N(r.ent)},{l:'Sorties',n:1,f:r=>N(r.sor)},{l:'Stock final théorique',n:1,f:r=>N(r.fin)},{l:'Qté vendue',n:1,f:r=>N(r.vend)},{l:'CA',n:1,f:r=>N(r.ca)}],rows,{search:false,empty:'Aucun mouvement ce jour.'})}
+  else if(s==='pre'){html+=kpi('Dépôts',N(S.pre.filter(day).length))+kpi('Livraisons',N(S.pre.filter(d=>d.livAt&&d.livAt.slice(0,10)===date).length))+'</div>'}
+  else if(s==='eau'){const p=S.prod.filter(x=>x.date===date);html+=kpi('Production commercialisable',N(sum(p,x=>x.commerc))+' sachets')+kpi('Sachets vendus',N(sum(S.veau.filter(v=>!v.annule&&day(v)),v=>v.qte)))+kpi('Stock final',N(stockEau(date))+' sachets')+'</div>'}
+  else{html+=kpi('Nouvelles commandes',N(S.imp.filter(day).length))+kpi('Livrées',N(S.imp.filter(d=>d.livAt&&d.livAt.slice(0,10)===date).length))+'</div>'}
+  r.html=html;return r}
+function clotTable(list){return table([{l:'N°',f:c=>esc(c.num)},{l:'Secteur',f:c=>sect(c.sect)},{l:'Date',f:c=>fd(c.date)},{l:'Théorique',n:1,f:c=>N(c.theo)},{l:'Physique',n:1,f:c=>N(c.phys)},{l:'Écart',n:1,f:c=>c.ecart?`<b style="color:var(--bad)">${N(c.ecart)}</b>`:'0',v:c=>c.ecart},{l:'Par',f:c=>esc(uname(c.u))},{l:'Statut',f:c=>(c.statut==='validee'?tag('Validée','ok'):tag('Transmise','warn')+(c.reg?' '+tag('Régularisée','pri'):''))+pendTag(c)},{l:'',f:c=>`<div class="row">${c.statut!=='validee'&&(isOwner()||(can('valcloture')&&c.u!==ME.id&&inScope(c.sect)))?`<button class="btn s ok" data-a="clotVal" data-id="${c.id}">Valider</button>`:''}${isOwner()&&c.ecart&&!c.reg?`<button class="btn s" data-a="clotReg" data-id="${c.id}">Régulariser l’écart</button>`:''}</div>`}],list)}
+
+/* ---------- Pressing ---------- */
+V.pressing=()=>{const[t,tb]=tabs('pressing',[['depot','Nouveau dépôt'],['commandes','Commandes'],['tarifs','Catégories et tarifs'],['stock','Produits'],['cloture','Clôture journalière']]);
+  return head('Pressing','Dépôts, suivi du traitement, reçus, paiements et notifications WhatsApp')+tb+({depot:preDepot,commandes:preList,tarifs:preTarifs,stock:()=>artList('pre'),cloture:()=>cloture('pre')}[t])()};
+function preDepot(){
+  if(!can('vente'))return`<p class="mute">Votre profil ne permet pas d’enregistrer des dépôts.</p>`;
+  const ts=S.p.tarifsPre.filter(t=>t.actif);
+  return`<div class="card"><form id="pf" class="form">${fld('client','Nom du client','text',{req:1})}${fld('tel','Téléphone (WhatsApp)','tel',{req:1})}${fld('dateLiv','Livraison prévue','date',{v:addDays(today(),3),req:1})}
+  <div class="full"><label style="margin-bottom:6px">Vêtements déposés (quantités)</label><div class="pg">${ts.map(t=>`<label>${esc(t.n)} <span class="mute">· ${N(t.p)} F</span><input type="number" min="0" value="0" name="q_${t.id}" data-calc inputmode="numeric"></label>`).join('')}</div></div>
+  ${fld('avance','Avance reçue (FCFA)','number',{v:0})}${fld('mode','Mode de paiement de l’avance','select',{opts:[['esp','Espèces'],['momo','Mobile money']]})}
+  <div class="full row"><b id="ptot" style="font:700 20px var(--hf)">0 pièce · 0 FCFA</b><span class="sp"></span><button class="btn ok" type="button" data-a="depot">Enregistrer et éditer le reçu</button></div></form></div>`}
+function preList(){
+  const F_={actifs:['Actives',d=>d.statut!=='livree'],retard:['En retard',d=>d.statut!=='livree'&&d.statut!=='prete'&&d.dateLiv<today()],prete:['Prêtes',d=>d.statut==='prete'],nonrec:['Non récupérées',d=>d.statut==='prete'&&d.preteAt&&dayDiff(d.preteAt,today())>=S.p.retardJours],solde:['Solde dû',d=>reste(d)>0],livree:['Livrées',d=>d.statut==='livree'],tout:['Toutes',()=>true]};
+  const list=S.pre.filter(F_[UI.preF][1]).slice().reverse();
+  return`<div class="card"><div class="chips" style="margin-bottom:12px">${Object.entries(F_).map(([k,v])=>`<button data-a="preF" data-f="${k}" class="${UI.preF===k?'on':''}">${v[0]} (${S.pre.filter(v[1]).length})</button>`).join('')}</div>
+  ${table([{l:'N°',f:d=>`<b>${esc(d.num)}</b>`},{l:'Client',f:d=>esc(d.client)+`<br><span class="mute small">${esc(d.tel)}</span>`},{l:'Pièces',n:1,f:d=>N(d.pieces)},{l:'Montant',n:1,f:d=>N(d.total),v:d=>d.total},{l:'Reste',n:1,f:d=>reste(d)?`<b style="color:var(--warn)">${N(reste(d))}</b>`:'0',v:d=>reste(d)},{l:'Dépôt',f:d=>fd(d.at.slice(0,10))},{l:'Livraison prévue',f:d=>d.statut!=='livree'&&d.statut!=='prete'&&d.dateLiv<today()?`<b style="color:var(--bad)">${fd(d.dateLiv)}</b>`:fd(d.dateLiv)},{l:'Statut',f:d=>tag(PRE_ST[d.statut],d.statut==='livree'?'ok':d.statut==='prete'?'pri':'')+pendTag(d)},{l:'',f:d=>`<button class="btn s" data-a="preOpen" data-id="${d.id}">Ouvrir</button>`}],list)}</div>`}
+function preTarifs(){return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Catégories de vêtements</h3>${can('catalogue')?`<button class="btn p" data-a="tarifForm">Nouvelle catégorie</button>`:''}</div>${table([{l:'Catégorie',f:t=>esc(t.n)},{l:'Tarif unitaire',n:1,f:t=>F(t.p)},{l:'État',f:t=>t.actif?tag('Active','ok'):tag('Désactivée')},{l:'',f:t=>can('catalogue')?`<button class="btn s" data-a="tarifForm" data-id="${t.id}">Modifier</button>`:''}],S.p.tarifsPre,{search:false})}</div>`}
+
+/* ---------- Eau ---------- */
+V.eau=()=>{const[t,tb]=tabs('eau',[['tableau','Indicateurs'],['production','Production'],['ventes','Ventes'],['pertes','Pertes'],['charges','Charges'],['intrants','Intrants'],['cloture','Clôture journalière']]);
+  return head('Production d’eau en sachet','Production, ventes, pertes, stock et coût de revient')+tb+({tableau:eauTab,production:eauProd,ventes:eauVentes,pertes:eauPertes,charges:()=>chargesList('eau'),intrants:()=>artList('eau'),cloture:()=>cloture('eau')}[t])()};
+function eauTab(){
+  const t=today(),m0=t.slice(0,8)+'01';const pj=S.prod.filter(p=>p.date===t),pm=S.prod.filter(p=>p.date>=m0);
+  const vm=S.veau.filter(v=>!v.annule&&v.at.slice(0,10)>=m0),perm=S.pertes.filter(p=>p.date>=m0);
+  const mt=metrics(['eau'],m0,t).byS.eau;const prodC=sum(pm,p=>p.commerc);const cout=mt.charges+mt.conso;const cru=prodC?cout/prodC:0;const pmoy=sum(vm,v=>v.total)/Math.max(1,sum(vm,v=>v.qte));
+  const keys=[];for(let i=29;i>=0;i--)keys.push(addDays(t,-i));
+  return`<div class="grid">${kpi('Production du jour',N(sum(pj,p=>p.sachets))+' sachets',N(sum(pj,p=>p.commerc))+' commercialisables')}${kpi('Production du mois',N(sum(pm,p=>p.sachets))+' sachets',N(sum(pm,p=>p.rejets))+' rejetés')}${kpi('Stock disponible',N(stockEau())+' sachets',N(Math.floor(stockEau()/30))+' cartons de 30','hero')}${kpi('Ventes du mois',N(sum(vm,v=>v.qte))+' sachets',F(sum(vm,v=>v.total)))}${kpi('Pertes du mois',N(sum(perm,p=>p.qte))+' sachets',perm.length+' déclaration(s)')}${kpi('Charges du mois',F(cout),'charges + intrants consommés')}${kpi('Coût de revient unitaire',(Math.round(cru*10)/10).toLocaleString('fr-FR')+' FCFA','par sachet commercialisable')}${kpi('Marge estimative',F(mt.ca-cout),'prix moyen '+(Math.round(pmoy*10)/10)+' F / sachet')}</div>
+  <div class="g2 mt"><div class="card"><h3>Production et ventes (30 jours)</h3>${stackCols(keys,[{n:'Production commercialisable',c:SECT.eau.c,d:keys.map(k=>sum(S.prod.filter(p=>p.date===k),p=>p.commerc))}],keys.map(k=>k.slice(8)+'/'+k.slice(5,7)),true)}</div>
+  <div class="card"><h3>Évolution du stock (sachets)</h3>${stackCols(keys,[{n:'Stock final du jour',c:'var(--pri)',d:keys.map(k=>Math.max(0,stockEau(k)))}],keys.map(k=>k.slice(8)+'/'+k.slice(5,7)),true)}</div></div>
+  <p class="mute small mt">Stock = stock initial + production commercialisable − ventes − pertes.</p>`}
+function eauProd(){return`${can('production')?`<div class="card"><h3 style="margin-bottom:10px">Enregistrer la production</h3><form id="ef" class="form">${fld('date','Date','date',{v:today(),req:1})}${fld('sachets','Sachets produits','number',{req:1})}${fld('parCarton','Sachets par carton','number',{v:30})}${fld('cartons','Nombre de cartons','number')}${fld('rejets','Défectueux / rejetés','number',{v:0})}${fld('obs','Observations','text',{full:1})}<div class="full"><button class="btn ok" type="button" data-a="prodEau">Enregistrer</button></div></form></div>`:''}
+  <div class="card">${table([{l:'Date',f:p=>fd(p.date)+pendTag(p)},{l:'Produits',n:1,f:p=>N(p.sachets)},{l:'Cartons',n:1,f:p=>N(p.cartons)+' × '+p.parCarton},{l:'Rejetés',n:1,f:p=>N(p.rejets)},{l:'Commercialisables',n:1,f:p=>`<b>${N(p.commerc)}</b>`},{l:'Responsable',f:p=>esc(uname(p.u))},{l:'Observations',f:p=>esc(p.obs)}],S.prod.slice().reverse())}</div>`}
+function eauVentes(){return`${can('vente')?`<div class="card"><h3 style="margin-bottom:10px">Nouvelle vente</h3><form id="evf" class="form">${fld('client','Client / distributeur','text',{req:1})}${fld('tel','Téléphone','tel')}${fld('qte','Quantité (sachets)','number',{req:1})}${fld('pu','Prix unitaire (FCFA)','number',{v:25})}${fld('mode','Paiement','select',{opts:Object.entries(MODES)})}<div style="align-self:end"><button class="btn ok" type="button" data-a="venteEau" style="width:100%">Enregistrer la vente</button></div></form><p class="mute small">Stock disponible : ${N(stockEau())} sachets.</p></div>`:''}${ventesList('eau')}`}
+function eauPertes(){return`${can('production')?`<div class="card"><h3 style="margin-bottom:10px">Déclarer une perte</h3><form id="epf" class="form">${fld('date','Date','date',{v:today()})}${fld('qte','Quantité (sachets)','number',{req:1})}${fld('motif','Motif','text',{req:1})}<div style="align-self:end"><button class="btn warn" type="button" data-a="perteEau" style="width:100%">Déclarer</button></div></form></div>`:''}
+  <div class="card">${table([{l:'Date',f:p=>fd(p.date)+pendTag(p)},{l:'Quantité',n:1,f:p=>N(p.qte)},{l:'Motif',f:p=>esc(p.motif)},{l:'Déclarée par',f:p=>esc(uname(p.u))}],S.pertes.slice().reverse())}</div>`}
+function chargesList(s){const list=S.trx.filter(t=>t.type==='depense'&&t.sect===s).reverse();return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Charges et dépenses — ${SECT[s].n}</h3>${can('depense')?`<button class="btn p" data-a="depForm" data-s="${s}">Nouvelle dépense</button>`:''}</div>${depTable(list)}</div>`}
+function depTable(list){return table([{l:'N°',f:t=>esc(t.num)},{l:'Date',f:t=>fd(t.at)},{l:'Secteur',f:t=>sect(t.sect)},{l:'Catégorie',f:t=>esc(t.cat)},{l:'Motif',f:t=>esc(t.motif)},{l:'Montant',n:1,f:t=>N(t.montant),v:t=>t.montant},{l:'Mode',f:t=>MODES[t.mode]||''},{l:'Demandeur',f:t=>esc(uname(t.u))},{l:'Justificatif',f:t=>t.justif?fileLinks(t.justif):'—'},{l:'Statut',f:t=>({valide:tag('Validée','ok'),attente:tag('À valider','warn'),refusee:tag('Refusée','bad')})[t.statut]+(t.annul?' '+tag('Annulée','bad'):'')+pendTag(t)},{l:'',f:t=>t.statut==='attente'&&isOwner()?`<div class="row"><button class="btn s ok" data-a="depVal" data-id="${t.id}" data-d="1">Approuver</button><button class="btn s bad" data-a="depVal" data-id="${t.id}" data-d="0">Refuser</button></div>`:''}],list,{cls:t=>t.annul||t.statut==='refusee'?'x':''})}
+
+/* ---------- Imprimerie ---------- */
+V.imprimerie=()=>{const[t,tb]=tabs('imprimerie',[['commandes','Commandes'],['nouvelle','Nouvelle commande'],['calendrier','Calendrier'],['prestations','Prestations'],['matieres','Matières'],['cloture','Clôture journalière']]);
+  const att=S.imp.filter(d=>d.statut==='attente_validation').length;
+  return head('Imprimerie','Commandes, validation préalable obligatoire, production, livraison et rentabilité')+(att&&canValImp(ME)?`<div class="alert warn" style="margin-bottom:14px"><span class="sp"><b>${att}</b> commande(s) attendent votre validation avant toute mise en production.</span><button class="btn s" data-a="impF" data-f="validation">Voir</button></div>`:'')+tb+({commandes:impList,nouvelle:()=>impForm(),calendrier:impCal,prestations:impPrest,matieres:()=>artList('imp'),cloture:()=>cloture('imp')}[t])()};
+function impForm(d){
+  if(!can('vente'))return`<p class="mute">Votre profil ne permet pas d’enregistrer des commandes.</p>`;
+  const v=d||{};
+  return`<div class="card"><form id="if" class="form">${fld('client','Nom du client','text',{req:1,v:v.client})}${fld('tel','Téléphone','tel',{req:1,v:v.tel})}${fld('prest','Prestation','select',{opts:S.p.prests.filter(p=>p.actif).map(p=>p.n),v:v.prest})}${fld('qte','Quantité','number',{req:1,v:v.qte})}${fld('dims','Dimensions (si nécessaire)','text',{v:v.dims})}${fld('dateLiv','Délai de livraison','date',{v:v.dateLiv||addDays(today(),4),req:1})}${fld('desc','Description du travail','textarea',{full:1,v:v.desc})}${fld('coutEst','Coût estimatif de réalisation','number',{req:1,v:v.coutEst})}${fld('prix','Prix proposé au client','number',{req:1,v:v.prix})}<div><label>Marge estimative</label><b id="imarge" style="display:block;margin-top:12px;font-size:18px">—</b></div>
+  ${d?'':fld('avance','Avance versée','number',{v:0})+fld('mode','Mode de paiement','select',{opts:[['esp','Espèces'],['momo','Mobile money']]})}${fld('files','Fichiers joints (maquette, image, document)','file',{full:1,attr:'multiple accept="image/*,.pdf,.ai,.psd,.svg,.doc,.docx"'})}
+  <div class="full row"><span class="mute small sp">La commande sera placée « En attente de validation » et le propriétaire sera notifié. Aucune mise en production n’est possible avant son approbation.</span>${d?`<button class="btn ok" type="button" data-a="impSave" data-id="${d.id}">Enregistrer les modifications</button>`:`<button class="btn ok" type="button" data-a="impNew">Soumettre pour validation</button>`}</div></form></div>`}
+function impList(){
+  const F_={actives:['En cours',d=>!['livree','annulee','refusee'].includes(d.statut)],validation:['À valider',d=>d.statut==='attente_validation'],modif:['À modifier',d=>d.statut==='a_modifier'],prod:['En production',d=>['validee','attente_production','en_production','finition'].includes(d.statut)],prete:['Prêtes',d=>d.statut==='prete'],retard:['En retard',d=>IMP_OK.includes(d.statut)&&d.statut!=='livree'&&d.dateLiv<today()],livree:['Livrées',d=>d.statut==='livree'],closes:['Refusées / annulées',d=>['annulee','refusee'].includes(d.statut)],tout:['Toutes',()=>true]};
+  const list=S.imp.filter(F_[UI.impF][1]).slice().reverse();
+  return`<div class="card"><div class="chips" style="margin-bottom:12px">${Object.entries(F_).map(([k,v])=>`<button data-a="impF" data-f="${k}" class="${UI.impF===k?'on':''}">${v[0]} (${S.imp.filter(v[1]).length})</button>`).join('')}</div>
+  ${table([{l:'N°',f:d=>`<b>${esc(d.num)}</b>`},{l:'Client',f:d=>esc(d.client)},{l:'Prestation',f:d=>esc(d.prest)+`<br><span class="mute small">${N(d.qte)}${d.dims?' · '+esc(d.dims):''}</span>`},{l:'Prix',n:1,f:d=>N(d.prix),v:d=>d.prix},{l:'Marge est.',n:1,f:d=>N(d.prix-d.coutEst),v:d=>d.prix-d.coutEst},{l:'Reste',n:1,f:d=>reste(d)?`<b style="color:var(--warn)">${N(reste(d))}</b>`:'0',v:d=>reste(d)},{l:'Livraison',f:d=>IMP_OK.includes(d.statut)&&d.statut!=='livree'&&d.dateLiv<today()?`<b style="color:var(--bad)">${fd(d.dateLiv)}</b>`:fd(d.dateLiv)},{l:'Statut',f:d=>impTag(d.statut)+pendTag(d)},{l:'Agent',f:d=>esc(uname(d.u))},{l:'',f:d=>`<button class="btn s" data-a="impOpen" data-id="${d.id}">Ouvrir</button>`}],list)}</div>`}
+const impTag=s=>tag(IMP_ST[s],s==='attente_validation'||s==='a_modifier'?'warn':s==='refusee'||s==='annulee'?'bad':s==='livree'?'ok':'pri');
+function impCal(){
+  const [y,m]=UI.calM.split('-').map(Number);const first=new Date(y,m-1,1);const start=addDays(dstr(first),-((first.getDay()+6)%7));
+  const cells=[];for(let i=0;i<42;i++)cells.push(addDays(start,i));
+  const mois=first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  return`<div class="card"><div class="row" style="margin-bottom:12px"><button class="btn s" data-a="cal" data-d="-1" aria-label="Mois précédent">‹</button><h3 style="text-transform:capitalize">${mois}</h3><button class="btn s" data-a="cal" data-d="1" aria-label="Mois suivant">›</button><span class="sp"></span><span class="legend" style="margin:0"><span><span class="sw" style="background:var(--bad)"></span>En retard</span><span><span class="sw" style="background:var(--warn)"></span>Sous 2 jours</span><span><span class="sw" style="background:var(--ok)"></span>Livrée</span></span></div>
+  <div class="scroll"><div class="cal" style="min-width:620px">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="h">${d}</div>`).join('')}${cells.map(c=>{const ds=S.imp.filter(d=>d.dateLiv===c&&!['annulee','refusee'].includes(d.statut));return`<div class="${c.slice(0,7)!==UI.calM?'o':''} ${c===today()?'td':''}"><b>${+c.slice(8)}</b>${ds.map(d=>{const k=d.statut==='livree'?'done':c<today()?'late':dayDiff(today(),c)<=2?'near':'';return`<button class="${k}" data-a="impOpen" data-id="${d.id}" title="${esc(d.num+' '+d.client)}">${esc(d.client)}</button>`}).join('')}</div>`}).join('')}</div></div></div>`}
+function impPrest(){return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Catalogue des prestations</h3>${can('catalogue')?`<button class="btn p" data-a="prestForm">Nouvelle prestation</button>`:''}</div>${table([{l:'Prestation',f:p=>esc(p.n)},{l:'Commandes',n:1,f:p=>N(S.imp.filter(d=>d.prest===p.n).length)},{l:'CA validé',n:1,f:p=>N(sum(S.imp.filter(d=>d.prest===p.n&&IMP_OK.includes(d.statut)),d=>d.prix))},{l:'Marge réelle (livrées)',n:1,f:p=>N(sum(S.imp.filter(d=>d.prest===p.n&&d.statut==='livree'),d=>d.prix-coutReel(d)))},{l:'État',f:p=>p.actif?tag('Active','ok'):tag('Désactivée')},{l:'',f:p=>can('catalogue')?`<div class="row"><button class="btn s" data-a="prestForm" data-id="${p.id}">Renommer</button><button class="btn s" data-a="prestTog" data-id="${p.id}">${p.actif?'Désactiver':'Activer'}</button></div>`:''}],S.p.prests)}</div>`}
+
+/* ---------- Stocks ---------- */
+V.stocks=()=>{const[t,tb]=tabs('stocks',[['etat','État des stocks'],['mvts','Mouvements'],['inventaire','Inventaire physique']]);
+  const arts=S.arts.filter(a=>inScope(a.sect));
+  return head('Stocks et consommables','Marchandises, consommables, matières et intrants de tous les secteurs')+
+  `<div class="grid" style="margin-bottom:16px">${kpi('Valeur du stock',F(sum(arts,a=>a.qte*a.pa)),'au prix d’achat','hero')}${kpi('Articles suivis',N(arts.length))}${kpi('Sous le seuil',`<span style="color:var(--warn)">${arts.filter(a=>a.qte>0&&a.qte<=a.seuil).length}</span>`)}${kpi('En rupture',`<span style="color:var(--bad)">${arts.filter(a=>a.qte<=0).length}</span>`)}${inScope('eau')?kpi('Eau en sachet (produit fini)',N(stockEau())+' sachets'):''}</div>`+tb+({etat:stEtat,mvts:stMvts,inventaire:stInv}[t])()};
+function stEtat(){const arts=S.arts.filter(a=>inScope(a.sect));
+  return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Tous les articles</h3>${can('catalogue')?`<button class="btn p" data-a="artForm">Nouvel article</button>`:''}${can('stock')?`<button class="btn" data-a="entreeForm">Entrée de stock</button><button class="btn" data-a="sortieForm">Sortie / consommation</button>`:''}</div>
+  ${table([{l:'Secteur',f:a=>sect(a.sect)},{l:'Code',f:a=>esc(a.code)},{l:'Article',f:a=>`<b>${esc(a.nom)}</b>`},{l:'Catégorie',f:a=>esc(a.cat)},{l:'Disponible',n:1,f:a=>N(a.qte)+' <span class="mute small">'+esc(a.unite)+'</span>',v:a=>a.qte},{l:'Seuil',n:1,f:a=>N(a.seuil)},{l:'Valeur',n:1,f:a=>N(a.qte*a.pa),v:a=>a.qte*a.pa},{l:'État',f:a=>a.qte<=0?tag('Rupture','bad'):a.qte<=a.seuil?tag('Sous le seuil','warn'):tag('OK','ok')}],arts.sort((x,y)=>(x.qte/Math.max(1,x.seuil))-(y.qte/Math.max(1,y.seuil))))}</div>`}
+const MT={entree:'Entrée',vente:'Vente',conso:'Consommation',sortie:'Sortie',perte:'Perte',inventaire:'Ajustement inventaire',retour:'Retour (annulation)'};
+function stMvts(){const l=S.mvts.filter(m=>inScope(m.sect)).slice().reverse();return`<div class="card">${table([{l:'Date',f:m=>fd(m.at)},{l:'Secteur',f:m=>sect(m.sect)},{l:'Article',f:m=>esc(art(m.art)?.nom)},{l:'Type',f:m=>tag(MT[m.type]||m.type,m.qte>0?'ok':'')+pendTag(m)},{l:'Quantité',n:1,f:m=>(m.qte>0?'+':'')+N(m.qte),v:m=>m.qte},{l:'Motif',f:m=>esc(m.motif)},{l:'Référence',f:m=>esc(m.ref)},{l:'Agent',f:m=>esc(uname(m.u))}],l,{limit:400})}</div>`}
+function stInv(){
+  if(!can('stock'))return`<p class="mute">Votre profil ne permet pas de réaliser un inventaire.</p>`;
+  const s=UI.invS&&inScope(UI.invS)?UI.invS:mySects()[0];UI.invS=s;
+  const arts=S.arts.filter(a=>a.sect===s&&a.actif);
+  return`<div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp">Inventaire physique</h3>${isOwner()?`<select data-a2="invS" style="max-width:220px" aria-label="Secteur">${SK.map(k=>`<option value="${k}" ${k===s?'selected':''}>${SECT[k].n}</option>`).join('')}</select>`:''}</div>
+  <p class="mute small">Saisissez les quantités comptées. Les écarts seront enregistrés comme ajustements tracés dans l’historique.</p>
+  <form id="invf"><div class="scroll"><table><thead><tr><th>Article</th><th class="n">Théorique</th><th class="n">Compté</th></tr></thead><tbody>${arts.map(a=>`<tr><td>${esc(a.nom)} <span class="mute small">${esc(a.unite)}</span></td><td class="n">${N(a.qte)}</td><td class="n"><input type="number" name="${a.id}" placeholder="${a.qte}" min="0" style="max-width:120px;text-align:end" inputmode="decimal"></td></tr>`).join('')}</tbody></table></div>
+  <div class="row mt"><input name="motif" placeholder="Observation (ex. inventaire de fin de mois)" style="max-width:420px"><span class="sp"></span><button class="btn ok" type="button" data-a="invSave" data-s="${s}">Valider l’inventaire</button></div></form></div>
+  <div class="card"><h3 style="margin-bottom:10px">Inventaires réalisés</h3>${table([{l:'Date',f:i=>fd(i.at)},{l:'Secteur',f:i=>sect(i.sect)},{l:'Articles comptés',n:1,f:i=>N(i.n)},{l:'Écarts',n:1,f:i=>N(i.ecarts.length)},{l:'Valeur des écarts',n:1,f:i=>N(i.val)},{l:'Par',f:i=>esc(uname(i.u))},{l:'Détail',f:i=>esc(i.ecarts.map(e=>`${e.nom} ${e.d>0?'+':''}${e.d}`).join(' · '))}],S.inv.filter(i=>inScope(i.sect)).slice().reverse(),{search:false,empty:'Aucun inventaire enregistré.'})}</div>`}
+
+/* ---------- Finances ---------- */
+V.finances=()=>{const L=[['synthese','Synthèse'],['caisses','Caisses'],['depenses','Dépenses'],['transactions','Transactions'],['creances','Créances'],['clotures','Clôtures']];
+  const[t,tb]=tabs('finances',isOwner()?L:L.filter(x=>x[0]!=='synthese'));
+  const att=S.trx.filter(x=>x.statut==='attente'&&inScope(x.sect)).length;
+  return head('Finances','Recettes, dépenses, caisses sectorielles, créances et résultats')+tb+({synthese:finSyn,caisses:finCaisses,depenses:()=>finDep(att),transactions:finTrx,creances:finCre,clotures:()=>`<div class="card">${clotTable(S.clot.filter(c=>inScope(c.sect)).slice().reverse())}</div>`}[t])()};
+function finSyn(){const[a,b]=periodRange(UI.df.per,UI.df.from,UI.df.to);const ss=scopeS();const m=metrics(ss,a,b);
+  const R=[['Chiffre d’affaires (ventes réalisées)','ca'],['Encaissements (sommes reçues)','enc'],['Créances clients (reste à recouvrer)','creances'],['Dépenses validées (total)','dep'],['dont achats de stock','achats'],['Coût des marchandises vendues','cogs'],['Coûts de production / consommations','conso'],['Marge brute','mb'],['Charges opérationnelles','charges'],['Résultat opérationnel estimatif','res'],['Trésorerie disponible','treso']];
+  return periodBar()+`<div class="card"><h3 style="margin-bottom:4px">Présentation des résultats</h3><p class="mute small">Du ${fd(a)} au ${fd(b)}. Une commande non payée n’est pas une recette encaissée ; une avance n’est pas un règlement intégral.</p><div class="scroll"><table><thead><tr><th>Indicateur</th>${ss.map(s=>`<th class="n">${SECT[s].n}</th>`).join('')}${ss.length>1?'<th class="n">Total</th>':''}</tr></thead><tbody>${R.map(([l,k])=>`<tr><td>${['mb','res','treso'].includes(k)?`<b>${l}</b>`:k==='achats'?`<span class="mute">${l}</span>`:l}</td>${ss.map(s=>`<td class="n" ${m.byS[s][k]<0?'style="color:var(--bad)"':''}>${N(m.byS[s][k])}</td>`).join('')}${ss.length>1?`<td class="n"><b>${N(m[k])}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="mute small">Méthode : marge brute = CA − coût d’achat des articles vendus − matières et intrants consommés (et coûts réels complémentaires de l’imprimerie). Résultat = marge brute − charges (dépenses validées hors achats de stock, déjà comptés via les consommations).</p></div>`}
+function finCaisses(){const ss=mySects();const t=today();
+  return`<div class="row" style="margin-bottom:12px"><span class="sp"></span>${isOwner()?`<button class="btn" data-a="trForm">Transfert entre caisses</button>`:''}</div><div class="g2">${ss.map(s=>{const c=caisse(s);const lc=S.clot.filter(x=>x.sect===s).slice(-1)[0];return`<div class="card"><h3>${sect(s)}</h3><table class="mt"><tbody>
+  <tr><td>Solde initial</td><td class="n">${N(c.ini)}</td></tr><tr><td>Encaissements espèces</td><td class="n">${N(c.encEsp)}</td></tr><tr><td>Encaissements mobile money</td><td class="n">${N(c.encMomo)}</td></tr><tr><td>Décaissements</td><td class="n">−${N(c.decEsp+c.decMomo)}</td></tr><tr><td>Transferts reçus / émis</td><td class="n">+${N(c.trIn)} / −${N(c.trOut)}</td></tr>
+  <tr><td><b>Solde théorique espèces</b></td><td class="n"><b>${N(c.esp)}</b></td></tr><tr><td><b>Solde mobile money</b></td><td class="n"><b>${N(c.momo)}</b></td></tr>
+  <tr><td>Dernier solde physique déclaré</td><td class="n">${lc?N(lc.phys)+' <span class="mute small">('+fd(lc.date)+')</span>':'—'}</td></tr><tr><td>Écart constaté</td><td class="n" style="color:${lc&&lc.ecart?'var(--bad)':'inherit'}">${lc?N(lc.ecart):'—'}</td></tr></tbody></table></div>`}).join('')}</div>
+  ${isOwner()?`<div class="card"><h3>Vue consolidée</h3><div class="grid mt">${kpi('Espèces (toutes caisses)',F(sum(SK,s=>caisse(s).esp)))}${kpi('Mobile money',F(sum(SK,s=>caisse(s).momo)))}${kpi('Trésorerie totale',F(sum(SK,s=>caisse(s).total)),'au '+fd(t),'hero')}</div></div>`:''}`}
+function finDep(att){const list=S.trx.filter(x=>x.type==='depense'&&inScope(x.sect)).reverse();
+  return`<div class="row" style="margin-bottom:12px"><span class="mute small sp">Seuil de validation : ${F(S.p.seuil)} · catégories sensibles : ${esc(S.p.sensibles.join(', '))}</span>${can('depense')?`<button class="btn p" data-a="depForm">Nouvelle dépense</button>`:''}</div>
+  ${att?`<div class="card"><h3 style="margin-bottom:10px">En attente de validation (${att})</h3>${depTable(list.filter(x=>x.statut==='attente'))}</div>`:''}<div class="card"><h3 style="margin-bottom:10px">Toutes les dépenses</h3>${depTable(list)}</div>`}
+function finTrx(){const list=S.trx.filter(x=>(x.type==='transfert'?isOwner():inScope(x.sect))&&(UI.trxF==='all'||x.type===UI.trxF)).slice().reverse();
+  return`<div class="card"><div class="chips" style="margin-bottom:12px">${[['all','Toutes'],['recette','Recettes'],['depense','Dépenses'],['transfert','Transferts']].map(([k,l])=>`<button data-a="trxF" data-f="${k}" class="${UI.trxF===k?'on':''}">${l}</button>`).join('')}</div>
+  ${table([{l:'N°',f:t=>esc(t.num)},{l:'Date',f:t=>fd(t.at)},{l:'Secteur',f:t=>t.type==='transfert'?`${SECT[t.from].n} → ${SECT[t.to].n}`:sect(t.sect)},{l:'Type',f:t=>tag({recette:'Recette',depense:'Dépense',transfert:'Transfert'}[t.type],t.type==='recette'?'ok':t.type==='depense'?'warn':'pri')+pendTag(t)},{l:'Nature',f:t=>esc(t.cat)+(t.motif?`<br><span class="mute small">${esc(t.motif)}</span>`:'')},{l:'Montant',n:1,f:t=>`<span style="color:${t.montant<0?'var(--bad)':'inherit'}">${N(t.montant)}</span>`,v:t=>t.montant},{l:'Mode',f:t=>MODES[t.mode]||''},{l:'Réf.',f:t=>esc(t.ref)},{l:'Agent',f:t=>esc(uname(t.u))},{l:'',f:t=>isOwner()&&!t.annul&&!t.isReg&&t.statut==='valide'&&t.type!=='transfert'?`<button class="btn s" data-a="trxAnnul" data-id="${t.id}">Annuler</button>`:t.annul?tag('Annulée','bad'):t.isReg?tag('Régularisation','pri'):''}],list,{cls:t=>t.annul?'x':''})}
+  <p class="mute small">Les transactions validées ne sont jamais supprimées : une annulation crée une opération de régularisation inverse qui conserve la trace de l’opération initiale et son motif.</p></div>`}
+function finCre(){const list=docsAll().filter(d=>inScope(d.sect)&&reste(d)>0).sort((a,b)=>a.at<b.at?-1:1);
+  return`<div class="grid" style="margin-bottom:16px">${kpi('Total des créances',F(sum(list,reste)),list.length+' dossier(s)','hero')}${mySects().map(s=>kpi(SECT[s].n,F(sum(list.filter(d=>d.sect===s),reste)))).join('')}</div><div class="card">${table([{l:'N°',f:d=>esc(d.num)},{l:'Secteur',f:d=>sect(d.sect)},{l:'Date',f:d=>fd(d.at.slice(0,10))},{l:'Ancienneté',n:1,f:d=>dayDiff(d.at,today())+' j',v:d=>dayDiff(d.at,today())},{l:'Client',f:d=>esc(d.client||'—')+`<br><span class="mute small">${esc(d.tel||'')}</span>`},{l:'Facturé',n:1,f:d=>N(d.total)},{l:'Encaissé',n:1,f:d=>N(paid(d))},{l:'Reste',n:1,f:d=>`<b style="color:var(--warn)">${N(reste(d))}</b>`,v:d=>reste(d)},{l:'',f:d=>can('encaisser')?`<button class="btn s ok" data-a="payDoc" data-id="${d.id}">Encaisser</button>`:''}],list)}</div>`}
+
+/* ---------- Collaborateurs ---------- */
+V.collaborateurs=()=>{const[t,tb]=tabs('collaborateurs',[['liste','Comptes'],['droits','Droits par profil']]);
+  const ops={};[...S.vlib,...S.pre,...S.veau,...S.imp,...S.trx,...S.prod,...S.mvts.filter(m=>m.type!=='vente')].forEach(x=>ops[x.u]=(ops[x.u]||0)+1);
+  return head('Collaborateurs','Un compte personnel par personne — aucun compte partagé',`<button class="btn p" data-a="userForm">Nouveau collaborateur</button>`)+tb+(t==='liste'?
+  `<div class="card">${table([{l:'Nom',f:u=>`<b>${esc(u.nom)}</b>`},{l:'Profil',f:u=>ROLES[u.role]},{l:'Secteur',f:u=>u.sect?sect(u.sect):'Tous'},{l:'Validation imprimerie',f:u=>canValImp(u)?tag('Habilité','ok'):'—'},{l:'Opérations',n:1,f:u=>N(ops[u.id]||0),v:u=>ops[u.id]||0},{l:'Statut',f:u=>u.actif?tag('Actif','ok'):tag('Désactivé','bad')},{l:'',f:u=>u.role==='owner'?'':`<div class="row"><button class="btn s" data-a="userForm" data-id="${u.id}">Modifier</button><button class="btn s" data-a="userTog" data-id="${u.id}">${u.actif?'Désactiver':'Réactiver'}</button></div>`}],S.users)}<p class="mute small">Les comptes ne sont jamais supprimés afin de conserver l’attribution des opérations ; ils sont désactivés.</p></div>`:
+  `<div class="card"><p class="mute small">Le propriétaire dispose de tous les droits. Cochez les autorisations de chaque profil ; elles s’appliquent uniquement au secteur de rattachement du collaborateur.</p><form id="rf"><div class="scroll"><table><thead><tr><th>Autorisation</th>${['resp','agent','caissier'].map(r=>`<th class="n">${ROLES[r]}</th>`).join('')}</tr></thead><tbody>${Object.entries(PERMS).map(([k,l])=>`<tr><td>${l}</td>${['resp','agent','caissier'].map(r=>`<td class="n"><input type="checkbox" name="${r}.${k}" ${S.roles[r][k]?'checked':''} style="width:22px;min-height:22px" aria-label="${ROLES[r]} : ${l}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="row mt"><span class="sp"></span><button class="btn ok" type="button" data-a="rolesSave">Enregistrer les droits</button></div></form></div>`)};
+
+/* ---------- Rapports ---------- */
+V.rapports=()=>{const r=UI.rep;const[a,b]=repRange();const ss=isOwner()?(r.sect==='all'?SK:[r.sect]):[ME.sect];const d=reportData(ss,a,b);
+  return head('Rapports et analyses','Rapports journaliers, hebdomadaires, mensuels et annuels — export PDF et Excel')+
+  `<div class="card" style="margin-bottom:16px"><div class="form"><label>Type de rapport<select data-a2="rep.type">${[['jour','Journalier'],['semaine','Hebdomadaire'],['mois','Mensuel'],['annee','Annuel'],['perso','Période personnalisée']].map(([k,l])=>`<option value="${k}" ${r.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${r.type==='perso'?`<label>Du<input type="date" data-a2="rep.from" value="${r.from}"></label><label>Au<input type="date" data-a2="rep.to" value="${r.to}"></label>`:`<label>Date de référence<input type="date" data-a2="rep.date" value="${r.date}"></label>`}
+  ${isOwner()?`<label>Secteur<select data-a2="rep.sect"><option value="all">Tous les secteurs</option>${SK.map(s=>`<option value="${s}" ${r.sect===s?'selected':''}>${SECT[s].n}</option>`).join('')}</select></label>`:''}
+  <div style="align-self:end" class="row"><button class="btn p" data-a="expPdf">Exporter en PDF</button><button class="btn" data-a="expXls">Exporter en Excel</button></div></div></div>`+
+  `<div class="card"><div class="row"><div class="sp"><h2>${esc(S.p.ent)} — ${d.titre}</h2><p class="mute small" style="margin:4px 0 0">Période du ${fd(a)} au ${fd(b)} · ${ss.map(s=>SECT[s].n).join(', ')} · généré le ${fd(now())} par ${esc(ME.nom)}</p></div></div>
+  <div class="grid mt">${kpi('Chiffre d’affaires',F(d.m.ca))}${kpi('Encaissements',F(d.m.enc))}${kpi('Dépenses',F(d.m.dep))}${kpi('Résultat estimatif',F(d.m.res))}${kpi('Créances',F(d.m.creances))}${kpi('Trésorerie',F(d.m.treso))}</div>
+  ${d.sections.map(s=>`<h3 class="mt" style="margin:20px 0 8px">${s.t}</h3>${s.chart||''}${table(s.cols.map((c,i)=>({l:c,n:s.num?.includes(i),f:r=>esc(r[i])})),s.rows,{search:false,empty:'Aucune donnée sur la période.',limit:200})}`).join('')}</div>`};
+function repRange(){const r=UI.rep,t=r.date||today(),d=new Date(t+'T12:00');
+  if(r.type==='jour')return[t,t];if(r.type==='semaine'){const w=(d.getDay()+6)%7;return[addDays(t,-w),addDays(t,6-w)]}
+  if(r.type==='mois'){const e=new Date(d.getFullYear(),d.getMonth()+1,0);return[t.slice(0,8)+'01',dstr(e)]}
+  if(r.type==='annee')return[t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'];return[r.from||t,r.to||t]}
+function reportData(ss,a,b){
+  const m=metrics(ss,a,b);const T={jour:'Rapport journalier',semaine:'Rapport hebdomadaire',mois:'Rapport mensuel',annee:'Rapport annuel',perso:'Rapport de période'}[UI.rep.type];
+  const sections=[];
+  sections.push({t:'Synthèse par secteur',cols:['Secteur','CA','Encaissé','Dépenses','Marge brute','Résultat est.','Créances','Trésorerie'],num:[1,2,3,4,5,6,7],rows:ss.map(s=>{const x=m.byS[s];return[SECT[s].n,N(x.ca),N(x.enc),N(x.dep),N(x.mb),N(x.res),N(x.creances),N(x.treso)]}),chart:ss.length>1?bars(ss.map(s=>({l:sect(s),v:m.byS[s].ca,c:SECT[s].c})),F):''});
+  if(ss.includes('lib')){const ag={};S.vlib.filter(v=>!v.annule&&inR(v.at,a,b)).forEach(v=>v.lignes.forEach(l=>{ag[l.nom]=ag[l.nom]||[0,0];ag[l.nom][0]+=l.qte;ag[l.nom][1]+=l.qte*l.pu}));sections.push({t:'Librairie — quantités vendues par article',cols:['Article','Quantité','CA'],num:[1,2],rows:Object.entries(ag).sort((x,y)=>y[1][1]-x[1][1]).map(([k,v])=>[k,N(v[0]),N(v[1])])})}
+  if(ss.includes('pre')){const l=S.pre.filter(d=>inR(d.at,a,b));sections.push({t:'Pressing — dépôts',cols:['Indicateur','Valeur'],num:[1],rows:[['Dépôts enregistrés',N(l.length)],['Pièces déposées',N(sum(l,d=>d.pieces))],['Montant facturé',N(sum(l,d=>d.total))],['Commandes livrées',N(S.pre.filter(d=>d.livAt&&inR(d.livAt,a,b)).length)],['Commandes en retard (à ce jour)',N(S.pre.filter(d=>!['livree','prete'].includes(d.statut)&&d.dateLiv<today()).length)]]})}
+  if(ss.includes('eau')){const p=S.prod.filter(x=>x.date>=a&&x.date<=b),v=S.veau.filter(x=>!x.annule&&inR(x.at,a,b)),pe=S.pertes.filter(x=>x.date>=a&&x.date<=b);sections.push({t:'Eau en sachet — production et stock',cols:['Indicateur','Valeur'],num:[1],rows:[['Sachets produits',N(sum(p,x=>x.sachets))],['Rejetés',N(sum(p,x=>x.rejets))],['Commercialisables',N(sum(p,x=>x.commerc))],['Sachets vendus',N(sum(v,x=>x.qte))],['Pertes déclarées',N(sum(pe,x=>x.qte))],['Stock final au '+fd(b>today()?today():b),N(stockEau(b))]]})}
+  if(ss.includes('imp')){const l=S.imp.filter(d=>inR(d.at,a,b));const ag={};l.forEach(d=>{ag[d.statut]=(ag[d.statut]||0)+1});sections.push({t:'Imprimerie — commandes reçues sur la période par statut actuel',cols:['Statut','Nombre'],num:[1],rows:Object.entries(ag).map(([k,v])=>[IMP_ST[k],N(v)])});
+    const liv=S.imp.filter(d=>d.livAt&&inR(d.livAt,a,b));sections.push({t:'Imprimerie — rentabilité des commandes livrées',cols:['N°','Client','Prestation','Prix','Coût estimé','Coût réel','Marge réelle'],num:[3,4,5,6],rows:liv.map(d=>[d.num,d.client,d.prest,N(d.prix),N(d.coutEst),N(coutReel(d)),N(d.prix-coutReel(d))])})}
+  const mv={};S.mvts.filter(x=>ss.includes(x.sect)&&inR(x.at,a,b)).forEach(x=>{const k=SECT[x.sect].n+'|'+(MT[x.type]||x.type);mv[k]=mv[k]||[0,0];mv[k][0]++;mv[k][1]+=x.qte*x.pa});
+  sections.push({t:'Mouvements de stock',cols:['Secteur','Type','Mouvements','Valeur (FCFA)'],num:[2,3],rows:Object.entries(mv).map(([k,v])=>[...k.split('|'),N(v[0]),N(v[1])])});
+  sections.push({t:'Dépenses validées',cols:['N°','Date','Secteur','Catégorie','Motif','Montant'],num:[5],rows:S.trx.filter(t=>t.type==='depense'&&t.statut==='valide'&&ss.includes(t.sect)&&inR(t.at,a,b)).map(t=>[t.num,fd(t.at),SECT[t.sect].n,t.cat,t.motif,N(t.montant)])});
+  sections.push({t:'Situation des caisses et clôtures',cols:['Secteur','Espèces théoriques','Mobile money','Clôtures','Écarts cumulés'],num:[1,2,3,4],rows:ss.map(s=>{const c=caisse(s,b);const cl=S.clot.filter(x=>x.sect===s&&x.date>=a&&x.date<=b);return[SECT[s].n,N(c.esp),N(c.momo),N(cl.length),N(sum(cl,x=>x.ecart))]})});
+  return{titre:T,m,sections}}
+
+/* ---------- Historique ---------- */
+V.historique=()=>{const f=UI.audF;const q=f.q.toLowerCase();const l=S.audit.filter(x=>(!f.u||x.u===f.u)&&(!f.s||x.sect===f.s)&&(!q||(x.action+' '+x.detail).toLowerCase().includes(q))).slice().reverse();
+  return head('Journal d’audit','Historique non effaçable des actions : utilisateur, action, secteur, date et valeurs avant / après')+
+  `<div class="card"><div class="form" style="margin-bottom:12px"><label>Utilisateur<select data-a2="aud.u"><option value="">Tous</option>${S.users.map(u=>`<option value="${u.id}" ${f.u===u.id?'selected':''}>${esc(u.nom)}</option>`).join('')}</select></label><label>Secteur<select data-a2="aud.s"><option value="">Tous</option>${SK.map(s=>`<option value="${s}" ${f.s===s?'selected':''}>${SECT[s].n}</option>`).join('')}</select></label><label>Recherche<input data-a2="aud.q" value="${esc(f.q)}" placeholder="action, numéro…"></label></div>
+  ${table([{l:'Date et heure',f:x=>fd(x.at)},{l:'Utilisateur',f:x=>esc(uname(x.u))},{l:'Action',f:x=>`<b>${esc(x.action)}</b>`+(x.off?' '+tag('Saisie hors connexion','warn'):'')},{l:'Secteur',f:x=>x.sect?sect(x.sect):'—'},{l:'Détail',f:x=>esc(x.detail)},{l:'Avant / après',f:x=>x.avant||x.apres?`<button class="btn s" data-a="audView" data-id="${x.id}">Voir</button>`:''}],l,{search:false,limit:400,empty:'Aucune action enregistrée.'})}</div>`};
+
+/* ---------- Notifications ---------- */
+V.notifications=()=>{const l=myNotifs().slice().reverse();return head('Centre de notifications','Commandes à approuver, dépenses, stocks critiques, écarts de caisse, retards',l.some(n=>!n.lu)?`<button class="btn" data-a="notifAll">Tout marquer comme lu</button>`:'')+
+  `<div class="card">${l.length?l.slice(0,200).map(n=>`<div class="alert ${n.lu?'':n.level==='bad'?'bad':n.level==='warn'?'warn':n.level==='ok'?'ok':'pri'}" style="${n.lu?'border:1px solid var(--line)':''}"><span class="sp">${n.lu?'':'<b>• </b>'}${esc(n.msg)}<br><span class="mute small">${fd(n.at)}${n.sect?' · '+SECT[n.sect].n:''}</span></span>${n.link?`<button class="btn s" data-a="notifGo" data-id="${n.id}">Ouvrir</button>`:''}</div>`).join(''):'<p class="mute">Aucune notification.</p>'}</div>`};
+
+/* ---------- Synchronisation ---------- */
+const OP_ST={attente:['En attente','warn'],synchronisee:['Synchronisée','ok'],conflit:['Synchronisée avec conflit','bad']};
+V.synchronisation=()=>{const off=OFF(),pend=S.outbox.filter(o=>o.status==='attente'),list=(isOwner()?S.outbox:S.outbox.filter(o=>o.u===ME.id)).slice().reverse(),last=S.syncLog.slice(-1)[0],conf=S.conflits.filter(c=>inScope(c.sect)).slice().reverse();
+  return head('Synchronisation et hors connexion','Saisie sans réseau, envoi sans doublon, conflits signalés')+
+  `<div class="grid">${kpi('État du réseau',off?'<span style="color:var(--warn)">Hors connexion</span>':'<span style="color:var(--ok)">En ligne</span>',S.offline?'coupure simulée':navigator.onLine===false?'réseau de l’appareil indisponible':'connexion disponible')}${kpi('Code de cet appareil',esc(S.dev),'repris dans les numéros émis hors connexion')}${kpi('Opérations en attente',N(pend.length),pend.length?'pas encore reçues par le serveur':'tout est synchronisé',pend.length?'hero':'')}${kpi('Dernière synchronisation',last?fd(last.at):'—',last?`${last.n} appliquée(s), ${last.dup} doublon(s) ignoré(s)`:'aucune')}${kpi('Conflits à régulariser',`<span style="color:${conf.some(c=>!c.res)?'var(--bad)':'inherit'}">${conf.filter(c=>!c.res).length}</span>`)}</div>
+  <div class="card mt"><div class="row"><span class="sp">${off?'Les saisies restent sur cet appareil avec un numéro unique et partiront automatiquement au retour du réseau.':'Le réseau est disponible : les saisies sont envoyées au fil de l’eau.'}</span><button class="btn ${S.offline?'ok':'warn'}" data-a="netToggle">${S.offline?'Rétablir le réseau':'Simuler une coupure réseau'}</button><button class="btn p" data-a="sync" ${off||!pend.length?'disabled':''}>Synchroniser maintenant</button><button class="btn" data-a="syncReplay" ${off||!(S.lastBatch||[]).length?'disabled':''}>Renvoyer le dernier lot (test anti-doublon)</button></div>
+  <p class="mute small" style="margin-bottom:0">Démonstrateur : cet appareil joue à la fois le rôle du terminal et du serveur. La coupure simulée reproduit ce que vit un site sans réseau ; une vraie perte de réseau de l’appareil est aussi détectée.</p></div>
+  <div class="card"><h3 style="margin-bottom:10px">File d’opérations ${isOwner()?'(tous les appareils)':'(mes saisies)'}</h3>${table([{l:'Saisie',f:o=>fd(o.at)},{l:'Appareil',f:o=>esc(o.dev)},{l:'Agent',f:o=>esc(uname(o.u))},{l:'Contenu',f:o=>esc(o.items.join(' ; '))},{l:'Alertes différées',n:1,f:o=>N((o.notifs||[]).length+(o.sent||0))},{l:'Statut',f:o=>tag(...OP_ST[o.status])},{l:'Reçue par le serveur',f:o=>o.syncAt?fd(o.syncAt):'—'}],list,{empty:'Aucune opération saisie hors connexion pour l’instant. Simulez une coupure réseau puis enregistrez une vente ou un dépôt.'})}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Conflits détectés à la synchronisation</h3>${table([{l:'Détecté le',f:c=>fd(c.at)},{l:'Secteur',f:c=>sect(c.sect)},{l:'Description',f:c=>esc(c.msg)},{l:'Statut',f:c=>c.res?tag('Régularisé','ok')+`<br><span class="mute small">${esc(uname(c.res.u))} : ${esc(c.res.motif)}</span>`:tag('À régulariser','bad')},{l:'',f:c=>c.res?'':`<div class="row">${can('stock')&&c.art!=='eau'?`<button class="btn s" data-a="goInv" data-s="${c.sect}">Faire l’inventaire</button>`:''}${isOwner()||can('stock')?`<button class="btn s ok" data-a="conflitRes" data-id="${c.id}">Marquer régularisé</button>`:''}</div>`}],conf,{search:false,empty:'Aucun conflit.'})}<p class="mute small">Règle : une vente déjà faite au client n’est jamais rejetée. Si elle rend un stock négatif, elle est enregistrée et signalée pour inventaire.</p></div>
+  <div class="card"><h3 style="margin-bottom:10px">Historique des synchronisations</h3>${table([{l:'Date',f:h=>fd(h.at)},{l:'Appareil',f:h=>esc(h.dev)},{l:'Par',f:h=>esc(uname(h.u))},{l:'Type',f:h=>h.replay?tag('Renvoi','pri'):'Envoi'},{l:'Appliquées',n:1,f:h=>N(h.n)},{l:'Doublons ignorés',n:1,f:h=>N(h.dup)},{l:'Conflits',n:1,f:h=>N(h.conf)}],S.syncLog.slice().reverse(),{search:false,empty:'Aucune synchronisation.'})}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Ce qui fonctionne sans réseau</h3><table><thead><tr><th>Possible hors connexion</th><th>Exige le réseau</th></tr></thead><tbody><tr><td>Ventes librairie et eau, tickets et reçus</td><td>Validation des commandes d’impression, passage en production, annulation</td></tr><tr><td>Dépôts et statuts du pressing, livraisons</td><td>Approbation ou refus des dépenses</td></tr><tr><td>Encaissements, avances, versements</td><td>Annulations, régularisations, transferts entre caisses</td></tr><tr><td>Production d’eau, pertes, consommations, inventaires</td><td>Catalogue, tarifs, comptes, droits, paramètres</td></tr><tr><td>Saisie de dépenses et clôtures journalières</td><td>Validation des clôtures</td></tr></tbody></table></div>`};
+function syncNow(replay){
+  if(OFF()){toast('Toujours hors connexion : synchronisation impossible','bad');return}
+  const batch=replay?(S.lastBatch||[]).map(id=>S.outbox.find(o=>o.id===id)).filter(Boolean):S.outbox.filter(o=>o.status==='attente');
+  if(!batch.length){toast('Rien à synchroniser');return}
+  let n=0,dup=0,conf=0;const at=now();
+  batch.forEach(o=>{
+    if(S.syncSeen.includes(o.id)){dup++;return}
+    S.syncSeen.push(o.id);o.status='synchronisee';o.syncAt=at;n++;
+    o.sent=(o.notifs||[]).length;(o.notifs||[]).forEach(x=>S.notifs.push(x));o.notifs=[];
+    S.mvts.filter(m=>m.op===o.id&&m.qte<0).forEach(m=>{const a=art(m.art);if(a&&a.qte<0&&!S.conflits.some(c=>c.art===a.id&&!c.res)){conf++;o.status='conflit';const msg=`Stock négatif après synchronisation : ${a.nom} (${N(a.qte)} ${a.unite}) — opération saisie sur l’appareil ${o.dev} par ${uname(o.u)}`;S.conflits.push({id:uid(),at,op:o.id,art:a.id,sect:a.sect,msg,res:null});S.notifs.push({id:uid(),at,msg,to:'owner',sect:a.sect,link:'synchronisation',level:'bad',lu:false})}});
+    if(S.veau.some(v=>v.op===o.id)&&stockEau()<0&&!S.conflits.some(c=>c.art==='eau'&&!c.res)){conf++;o.status='conflit';const msg=`Stock d’eau négatif après synchronisation : ${N(stockEau())} sachets — vente saisie hors connexion sur l’appareil ${o.dev}`;S.conflits.push({id:uid(),at,op:o.id,art:'eau',sect:'eau',msg,res:null});S.notifs.push({id:uid(),at,msg,to:'owner',sect:'eau',link:'synchronisation',level:'bad',lu:false})}});
+  S.lastBatch=batch.map(o=>o.id);
+  S.syncLog.push({at,dev:S.dev,u:ME.id,n,dup,conf,replay:!!replay});
+  S.audit.push({id:uid(),at,u:ME.id,action:replay?'Renvoi de synchronisation':'Synchronisation',sect:ME.sect||'',detail:`Appareil ${S.dev} : ${n} opération(s) appliquée(s), ${dup} doublon(s) ignoré(s), ${conf} conflit(s)`,avant:null,apres:null});
+  save();render();
+  toast(replay?`Lot renvoyé : ${dup} doublon(s) détecté(s) et ignoré(s), aucune donnée en double`:`Synchronisation terminée : ${n} opération(s) appliquée(s)${conf?`, ${conf} conflit(s) à régulariser`:''}`,conf?'bad':'ok')}
+
+/* ---------- Paramètres ---------- */
+V.parametres=()=>{const p=S.p;return head('Paramètres','Entreprise, seuils d’approbation, règles et sauvegardes')+
+  `<form id="sf"><div class="g2"><div class="card"><h3 style="margin-bottom:12px">Établissement</h3><div class="form">${fld('ent','Nom de l’entreprise','text',{v:p.ent})}${fld('tel','Téléphone','text',{v:p.tel})}${fld('adr','Adresse','text',{v:p.adr,full:1})}${fld('wa','Message WhatsApp « commande prête »','textarea',{v:p.wa,full:1})}<p class="mute small full" style="margin:0">Variables : {client} {num} {reste} {ent}</p></div></div>
+  <div class="card"><h3 style="margin-bottom:12px">Règles de contrôle</h3><div class="form">${fld('seuil','Seuil d’approbation des dépenses (FCFA)','number',{v:p.seuil})}${fld('retardJours','Alerte « non récupérée » après (jours)','number',{v:p.retardJours})}${fld('sensibles','Catégories sensibles (toujours soumises à validation)','text',{v:p.sensibles.join(', '),full:1})}${fld('livraison','Règle de livraison au pressing','select',{v:p.livraison,full:1,opts:[['aucune','Aucune condition de paiement'],['avance','Avance minimale de 50 % exigée'],['integral','Paiement intégral exigé avant livraison']]})}</div></div></div>
+  <div class="card"><h3 style="margin-bottom:12px">Soldes initiaux des caisses</h3><div class="form">${SK.map(s=>fld('se_'+s,SECT[s].n+' — espèces','number',{v:p.soldes[s].esp})+fld('sm_'+s,SECT[s].n+' — mobile money','number',{v:p.soldes[s].momo})).join('')}${fld('stockEauInit','Stock initial d’eau (sachets)','number',{v:p.stockEauInit})}</div><div class="row mt"><span class="sp"></span><button class="btn ok" type="button" data-a="paramSave">Enregistrer les paramètres</button></div></div></form>
+  <div class="card"><h3>Sauvegarde et restauration</h3><p class="mute small">Exportez régulièrement une sauvegarde complète. La restauration remplace toutes les données de cet appareil et est inscrite au journal d’audit.</p><div class="row"><button class="btn p" data-a="backup">Télécharger une sauvegarde (.json)</button><label class="btn" style="color:var(--ink)">Restaurer depuis un fichier<input type="file" accept=".json,application/json" data-a2="restore" style="display:none"></label><span class="sp"></span><button class="btn bad" data-a="reset">Réinitialiser les données de démonstration</button></div></div>`};
+
+/* ================= modales de détail ================= */
+function docById(id){return[...S.vlib,...S.veau,...S.pre,...S.imp].find(d=>d.id===id)}
+function receiptHTML(d,a4){
+  const p=S.p;let lines='';
+  if(d.sect==='lib')lines=d.lignes.map(l=>`<tr><td>${esc(l.nom)}<br>${l.qte} × ${N(l.pu)}</td><td style="text-align:right">${N(l.qte*l.pu)}</td></tr>`).join('')+(d.remise?`<tr><td>Remise</td><td style="text-align:right">−${N(d.remise)}</td></tr>`:'');
+  if(d.sect==='pre')lines=d.lignes.map(l=>`<tr><td>${esc(l.cat)} ×${l.qte} (${N(l.pu)})</td><td style="text-align:right">${N(l.qte*l.pu)}</td></tr>`).join('');
+  if(d.sect==='eau')lines=`<tr><td>Eau en sachet ×${N(d.qte)} (${N(d.pu)})</td><td style="text-align:right">${N(d.total)}</td></tr>`;
+  if(d.sect==='imp')lines=`<tr><td>${esc(d.prest)} ×${N(d.qte)}${d.dims?' — '+esc(d.dims):''}<br><small>${esc(d.desc)}</small></td><td style="text-align:right">${N(d.total)}</td></tr>`;
+  return`<div class="rcpt ${a4?'a4':''}"><div style="text-align:center"><b style="font-size:15px">${esc(p.ent)} — ${SECT[d.sect].n}</b><br>${esc(p.adr)}<br>Tél. ${esc(p.tel)}</div><hr>
+  <b>${d.sect==='imp'?'FACTURE':d.sect==='pre'?'REÇU DE DÉPÔT':'TICKET DE VENTE'} N° ${esc(d.num)}</b><br>Date : ${fd(d.at)}<br>${d.client?`Client : ${esc(d.client)}<br>`:''}${d.tel?`Tél. : ${esc(d.tel)}<br>`:''}${d.pieces?`Nombre de pièces : ${d.pieces}<br>`:''}${d.dateLiv?`Livraison prévue : ${fd(d.dateLiv)}<br>`:''}<hr>
+  <table style="width:100%">${lines}</table><hr><table style="width:100%"><tr><td><b>TOTAL</b></td><td style="text-align:right"><b>${F(d.total)}</b></td></tr><tr><td>${d.sect==='pre'||d.sect==='imp'?'Avance / payé':'Payé'}</td><td style="text-align:right">${F(paid(d))}</td></tr><tr><td><b>Solde restant</b></td><td style="text-align:right"><b>${F(reste(d))}</b></td></tr></table><hr>
+  <div style="text-align:center">Agent : ${esc(uname(d.u))}<br>Merci de votre confiance !</div></div>`}
+function openReceipt(d,a4){modal(`${d.sect==='lib'?'Ticket':'Reçu'} ${esc(d.num)}`,`<div class="chips" style="margin-bottom:12px"><button type="button" data-a="rcptFmt" data-id="${d.id}" data-f="0" class="${a4?'':'on'}">Thermique 80 mm</button><button type="button" data-a="rcptFmt" data-id="${d.id}" data-f="1" class="${a4?'on':''}">A4</button></div>${receiptHTML(d,a4)}`,`<button class="btn" type="button" data-a="close">Fermer</button><button class="btn p" type="button" data-a="rcptPdf" data-id="${d.id}" data-f="${a4?1:0}">Télécharger en PDF pour impression</button>`,{focus:false})}
+function preOpen(d){
+  const i=PRE_ORD.indexOf(d.statut),nx=PRE_ORD[i+1];const late=d.statut!=='livree'&&d.statut!=='prete'&&d.dateLiv<today();
+  const waMsg=S.p.wa.replace('{client}',d.client).replace('{num}',d.num).replace('{reste}',F(reste(d))).replace('{ent}',S.p.ent);
+  const waNum=d.tel.replace(/\D/g,'');
+  modal(`Commande ${esc(d.num)}`,`<div class="steps">${PRE_ORD.map((s,j)=>`<span class="${j<i?'done':j===i?'on':''}">${PRE_ST[s]}</span>`).join('')}</div>
+  ${late?`<div class="alert bad">Date de livraison dépassée (${fd(d.dateLiv)}).</div>`:''}
+  <div class="form mt"><div><label>Client</label>${esc(d.client)}<br><span class="mute">${esc(d.tel)}</span></div><div><label>Dépôt</label>${fd(d.at)} par ${esc(uname(d.u))}</div><div><label>Livraison prévue</label>${fd(d.dateLiv)}</div></div>
+  <table class="mt"><thead><tr><th>Vêtement</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Montant</th></tr></thead><tbody>${d.lignes.map(l=>`<tr><td>${esc(l.cat)}</td><td class="n">${l.qte}</td><td class="n">${N(l.pu)}</td><td class="n">${N(l.qte*l.pu)}</td></tr>`).join('')}<tr><td><b>Total (${d.pieces} pièces)</b></td><td></td><td></td><td class="n"><b>${N(d.total)}</b></td></tr></tbody></table>
+  <div class="grid mt">${kpi('Payé',F(paid(d)))}${kpi('Solde restant',F(reste(d)))}</div>
+  <h3 class="mt" style="margin:14px 0 6px">Versements</h3>${d.pays.length?d.pays.map(p=>`<div class="small">${fd(p.at)} — ${F(p.montant)} (${MODES[p.mode]}) par ${esc(uname(p.u))}</div>`).join(''):'<p class="mute small">Aucun versement.</p>'}
+  <h3 class="mt" style="margin:14px 0 6px">Historique</h3>${d.hist.map(h=>`<div class="small">${fd(h.at)} — ${PRE_ST[h.st]} (${esc(uname(h.u))})</div>`).join('')}
+  ${d.wa.length?`<h3 class="mt" style="margin:14px 0 6px">Notifications WhatsApp</h3>${d.wa.map(w=>`<div class="small">${fd(w.at)} — message préparé par ${esc(uname(w.u))}</div>`).join('')}`:''}
+  ${d.statut==='prete'?`<div class="alert ok mt"><span class="sp">Commande prête : prévenez le client sur WhatsApp (${esc(d.tel)}).</span><a class="btn s ok" href="https://wa.me/${esc(waNum)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" data-a="waLog" data-id="${d.id}">Envoyer le message WhatsApp</a></div>`:''}`,
+  `<button class="btn" type="button" data-a="ticket" data-id="${d.id}">Reçu</button>${reste(d)&&can('encaisser')?`<button class="btn" type="button" data-a="payDoc" data-id="${d.id}">Encaisser un versement</button>`:''}${nx&&can('production')?`<button class="btn ${nx==='livree'?'ok':'p'}" type="button" data-a="preNext" data-id="${d.id}">${nx==='livree'?'Livrer au client':'Passer à : '+PRE_ST[nx]}</button>`:''}`,{focus:false})}
+function impOpen(d){
+  const approved=d.valids.some(v=>v.decision==='approuvee');const canV=canValImp(ME)&&d.statut==='attente_validation';const own=d.u===ME.id;
+  const next=(IMP_FLOW[d.statut]||[]).filter(s=>s!=='annulee');const cr=coutReel(d);const consos=S.mvts.filter(m=>m.ref===d.num&&m.type==='conso');
+  modal(`Commande ${esc(d.num)}`,`<div class="row">${impTag(d.statut)}${approved?tag('Approuvée par '+uname(d.valids.filter(v=>v.decision==='approuvee').slice(-1)[0].u),'ok'):tag('Non approuvée','warn')}</div>
+  ${!approved&&IMP_OK.indexOf(d.statut)<0?`<div class="alert warn mt">Mise en production bloquée : la commande doit être approuvée par le propriétaire ou une personne habilitée.</div>`:''}
+  <div class="form mt"><div><label>Client</label>${esc(d.client)}<br><span class="mute">${esc(d.tel)}</span></div><div><label>Prestation</label>${esc(d.prest)} × ${N(d.qte)}${d.dims?'<br>'+esc(d.dims):''}</div><div><label>Réception</label>${fd(d.at)} par ${esc(uname(d.u))}</div><div><label>Livraison prévue</label>${fd(d.dateLiv)}</div><div class="full"><label>Description</label>${esc(d.desc)}</div><div class="full"><label>Fichiers joints</label>${fileLinks(d.files)}</div></div>
+  <div class="grid mt">${kpi('Prix client',F(d.prix))}${kpi('Coût estimatif',F(d.coutEst),'marge est. '+N(d.prix-d.coutEst))}${kpi('Coût réel',F(cr),cr?'marge réelle '+N(d.prix-cr):'à renseigner')}${kpi('Encaissé',F(paid(d)),'reste '+N(reste(d)))}</div>
+  ${canV&&!own?`<div class="card mt" style="border-color:var(--warn)"><h3>Décision du valideur</h3><label class="mt">Motif ou commentaire (obligatoire en cas de refus ou de retour)<textarea name="motif"></textarea></label><div class="row mt"><button class="btn ok" type="button" data-a="impVal" data-id="${d.id}" data-d="approuvee">Approuver</button><button class="btn warn" type="button" data-a="impVal" data-id="${d.id}" data-d="retour">Retourner pour modification</button><button class="btn bad" type="button" data-a="impVal" data-id="${d.id}" data-d="refusee">Refuser</button></div></div>`:canV&&own?`<div class="alert warn mt">Vous avez enregistré cette commande : vous ne pouvez pas l’approuver vous-même.</div>`:''}
+  ${IMP_OK.includes(d.statut)&&can('production')?`<h3 class="mt" style="margin:16px 0 6px">Consommations de matières</h3>${consos.length?consos.map(m=>`<div class="small">${fd(m.at)} — ${esc(art(m.art)?.nom)} : ${N(-m.qte)} ${esc(art(m.art)?.unite)} (${N(-m.qte*m.pa)} FCFA)</div>`).join(''):'<p class="mute small">Aucune consommation rattachée.</p>'}<div class="row mt"><button class="btn s" type="button" data-a="impConso" data-id="${d.id}">Rattacher une consommation</button><button class="btn s" type="button" data-a="impAutres" data-id="${d.id}">Autres coûts réels (${N(d.autresCouts)})</button></div>`:''}
+  <h3 class="mt" style="margin:16px 0 6px">Paiements</h3>${d.pays.length?d.pays.map(p=>`<div class="small">${fd(p.at)} — ${F(p.montant)} (${MODES[p.mode]}) par ${esc(uname(p.u))}</div>`).join(''):'<p class="mute small">Aucun paiement.</p>'}
+  <h3 class="mt" style="margin:16px 0 6px">Historique et validations</h3>${d.hist.map(h=>`<div class="small">${fd(h.at)} — <b>${IMP_ST[h.st]}</b>${h.note?' · '+esc(h.note):''} (${esc(uname(h.u))})</div>`).join('')}`,
+  `${['attente_validation','a_modifier','validee','attente_production'].includes(d.statut)&&can('vente')?`<button class="btn" type="button" data-a="impEdit" data-id="${d.id}">Modifier</button>`:''}<button class="btn" type="button" data-a="ticket" data-id="${d.id}">Facture</button>${reste(d)&&can('encaisser')&&!['refusee','annulee'].includes(d.statut)?`<button class="btn" type="button" data-a="payDoc" data-id="${d.id}">Encaisser</button>`:''}${(IMP_FLOW[d.statut]||[]).includes('annulee')&&(isOwner()||can('production'))?`<button class="btn bad" type="button" data-a="impSt" data-id="${d.id}" data-s="annulee">Annuler</button>`:''}${can('production')?next.map(s=>`<button class="btn ${s==='livree'?'ok':'p'}" type="button" data-a="impSt" data-id="${d.id}" data-s="${s}" ${approved?'':'disabled title="Approbation requise"'}>${IMP_ST[s]}</button>`).join(''):''}`,{focus:false})}
+function payForm(d){modal(`Encaissement — ${esc(d.num)}`,`<p>Client : <b>${esc(d.client||'—')}</b> · Facturé ${F(d.total)} · déjà encaissé ${F(paid(d))} · <b>reste ${F(reste(d))}</b></p><div class="form">${fld('montant','Montant reçu','number',{v:reste(d),req:1})}${fld('mode','Mode','select',{opts:[['esp','Espèces'],['momo','Mobile money']]})}</div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="payOk" data-id="${d.id}">Enregistrer l’encaissement</button>`)}
+
+/* ================= export PDF / Excel ================= */
+const loaded={};
+function loadJs(u){return loaded[u]||(loaded[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete loaded[u];rej(new Error('Bibliothèque indisponible'))};document.head.append(s)}))}
+const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',AUTOT='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',XLSXU='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+async function saveFile(filename,data){let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(!dl){try{const ext=filename.split('.').pop(),mt={pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv;charset=utf-8',json:'application/json'}[ext]||'application/octet-stream';
+    const u=URL.createObjectURL(new Blob([data],{type:mt})),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Fichier prêt : '+filename,'ok')}catch(e){toast('Téléchargement impossible dans ce navigateur','bad')}return}
+  try{await dl.save({filename,data});toast('Fichier prêt : '+filename,'ok')}catch(e){if(e?.code!=='declined')toast('Téléchargement impossible ('+(e?.code||e?.message||'erreur')+')','bad')}}
+const pdfTxt=s=>String(s).replace(/ | /g,' ').replace(/[’]/g,"'").replace(/[−]/g,'-').replace(/→/g,'->');
+async function pdfLib(){await loadJs(JSPDF);await loadJs(AUTOT);return window.jspdf.jsPDF}
+async function exportPdf(){
+  try{toast('Préparation du PDF…');const J=await pdfLib();const[a,b]=repRange();const ss=isOwner()?(UI.rep.sect==='all'?SK:[UI.rep.sect]):[ME.sect];const d=reportData(ss,a,b);
+  const doc=new J({unit:'mm',format:'a4'});const W=210;
+  doc.setFillColor(11,26,58);doc.rect(0,0,W,30,'F');doc.setTextColor(255);doc.setFontSize(18);doc.text(pdfTxt(S.p.ent+' - '+d.titre),14,14);doc.setFontSize(10);doc.text(pdfTxt(`Période du ${fd(a)} au ${fd(b)} - ${ss.map(s=>SECT[s].n).join(', ')}`),14,21);doc.text(pdfTxt(`Généré le ${fd(now())} par ${ME.nom}`),14,26);
+  doc.setTextColor(20);let y=40;const k=[['Chiffre d\'affaires',d.m.ca],['Encaissements',d.m.enc],['Dépenses',d.m.dep],['Résultat estimatif',d.m.res],['Créances',d.m.creances],['Trésorerie',d.m.treso]];
+  k.forEach((x,i)=>{const cx=14+(i%3)*62,cy=y+Math.floor(i/3)*18;doc.setDrawColor(220);doc.roundedRect(cx,cy,58,15,2,2);doc.setFontSize(8);doc.setTextColor(90);doc.text(pdfTxt(x[0]),cx+3,cy+5);doc.setFontSize(12);doc.setTextColor(15,27,51);doc.text(pdfTxt(F(x[1])),cx+3,cy+12)});
+  y+=42;
+  if(ss.length>1){doc.setFontSize(11);doc.text('Chiffre d\'affaires par secteur',14,y);y+=4;const mx=Math.max(1,...ss.map(s=>d.m.byS[s].ca));ss.forEach(s=>{const c=SECT[s].c;doc.setFillColor(parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16));doc.setFontSize(8);doc.setTextColor(60);doc.text(pdfTxt(SECT[s].n),14,y+4);doc.rect(50,y,(d.m.byS[s].ca/mx)*110,5,'F');doc.text(pdfTxt(N(d.m.byS[s].ca)),163,y+4);y+=7});y+=4}
+  d.sections.forEach(s=>{if(y>260){doc.addPage();y=18}doc.setFontSize(11);doc.setTextColor(15,27,51);doc.text(pdfTxt(s.t),14,y);doc.autoTable({startY:y+2,head:[s.cols.map(pdfTxt)],body:s.rows.length?s.rows.map(r=>r.map(pdfTxt)):[[pdfTxt('Aucune donnée')]],styles:{fontSize:8},headStyles:{fillColor:[15,42,102]},columnStyles:Object.fromEntries((s.num||[]).map(i=>[i,{halign:'right'}])),margin:{left:14,right:14}});y=doc.lastAutoTable.finalY+8});
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(pdfTxt(`${S.p.ent} - page ${i}/${pages}`),14,290)}
+  await saveFile(`NOMA360_${d.titre.replace(/\W+/g,'_')}_${a}_${b}.pdf`,doc.output('arraybuffer'))}catch(e){toast('Export PDF impossible : '+e.message,'bad')}}
+async function exportXls(){
+  const[a,b]=repRange();const ss=isOwner()?(UI.rep.sect==='all'?SK:[UI.rep.sect]):[ME.sect];const d=reportData(ss,a,b);
+  try{toast('Préparation du fichier Excel…');await loadJs(XLSXU);const X=window.XLSX;const wb=X.utils.book_new();
+    const head=[[S.p.ent+' — '+d.titre],[`Période du ${fd(a)} au ${fd(b)}`],[`Généré le ${fd(now())} par ${ME.nom}`],[]];
+    const syn=[...head,['Indicateur','Montant (FCFA)'],['Chiffre d’affaires',Math.round(d.m.ca)],['Encaissements',Math.round(d.m.enc)],['Dépenses',Math.round(d.m.dep)],['Marge brute',Math.round(d.m.mb)],['Résultat estimatif',Math.round(d.m.res)],['Créances',Math.round(d.m.creances)],['Trésorerie',Math.round(d.m.treso)]];
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(syn),'Synthèse');
+    d.sections.forEach((s,i)=>{const rows=s.rows.map(r=>r.map((v,j)=>s.num?.includes(j)?num(v):v));const ws=X.utils.aoa_to_sheet([[s.t],[],s.cols,...rows]);ws['!cols']=s.cols.map(()=>({wch:20}));X.utils.book_append_sheet(wb,ws,(i+1)+' '+s.t.replace(/[\\/?*\[\]:]/g,'').slice(0,26))});
+    const tx=S.trx.filter(t=>(t.type==='transfert'||ss.includes(t.sect))&&inR(t.at,a,b)).map(t=>[t.num,fd(t.at),t.type,t.sect?SECT[t.sect].n:'',t.cat,t.motif||'',Math.round(t.montant),MODES[t.mode]||'',t.statut,uname(t.u),t.ref||'']);
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['N°','Date','Type','Secteur','Nature','Motif','Montant','Mode','Statut','Agent','Référence'],...tx]),'Transactions');
+    await saveFile(`NOMA360_${d.titre.replace(/\W+/g,'_')}_${a}_${b}.xlsx`,X.write(wb,{bookType:'xlsx',type:'array'}))}
+  catch(e){const csv='﻿'+d.sections.map(s=>[s.t,s.cols.join(';'),...s.rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'))].join('\n')).join('\n\n');await saveFile(`NOMA360_${a}_${b}.csv`,csv)}}
+async function receiptPdf(d,a4){
+  try{const J=await pdfLib();const lines=[];const L=(t,r)=>lines.push([pdfTxt(t),r==null?'':pdfTxt(r)]);
+    if(d.sect==='lib'){d.lignes.forEach(l=>L(`${l.nom} ${l.qte} x ${N(l.pu)}`,N(l.qte*l.pu)));if(d.remise)L('Remise','-'+N(d.remise))}
+    if(d.sect==='pre')d.lignes.forEach(l=>L(`${l.cat} x${l.qte} (${N(l.pu)})`,N(l.qte*l.pu)));
+    if(d.sect==='eau')L(`Eau en sachet x${N(d.qte)} (${N(d.pu)})`,N(d.total));
+    if(d.sect==='imp')L(`${d.prest} x${N(d.qte)}${d.dims?' - '+d.dims:''}`,N(d.total));
+    const w=a4?210:80,h=a4?297:Math.max(120,110+lines.length*6),mx=a4?20:5;const doc=new J({unit:'mm',format:[w,h]});let y=a4?20:8;const fs=a4?11:8;
+    const C=(t,s,b)=>{doc.setFontSize(s||fs);doc.setFont('helvetica',b?'bold':'normal');doc.text(pdfTxt(t),w/2,y,{align:'center'});y+=(s||fs)*.45};
+    const R=(l,r,b)=>{doc.setFontSize(fs);doc.setFont('helvetica',b?'bold':'normal');const sp=doc.splitTextToSize(l,w-2*mx-22);doc.text(sp,mx,y);if(r)doc.text(r,w-mx,y,{align:'right'});y+=sp.length*fs*.42+1};
+    const hr=()=>{doc.setLineDashPattern([1,1],0);doc.line(mx,y,w-mx,y);y+=4};
+    C(S.p.ent+' - '+SECT[d.sect].n,fs+3,1);C(S.p.adr);C('Tel. '+S.p.tel);y+=1;hr();
+    R((d.sect==='imp'?'FACTURE':d.sect==='pre'?'RECU DE DEPOT':'TICKET DE VENTE')+' N° '+d.num,'',1);R('Date : '+fd(d.at));if(d.client)R('Client : '+pdfTxt(d.client));if(d.tel)R('Tel. : '+pdfTxt(d.tel));if(d.pieces)R('Nombre de pieces : '+d.pieces);if(d.dateLiv)R('Livraison prevue : '+fd(d.dateLiv));hr();
+    lines.forEach(([l,r])=>R(l,r));hr();R('TOTAL',pdfTxt(F(d.total)),1);R('Paye',pdfTxt(F(paid(d))));R('Solde restant',pdfTxt(F(reste(d))),1);hr();C('Agent : '+uname(d.u));C('Merci de votre confiance !');
+    await saveFile(`${d.num}${a4?'_A4':'_80mm'}.pdf`,doc.output('arraybuffer'))}catch(e){toast('PDF impossible : '+e.message,'bad')}}
+
+/* ================= connexion ================= */
+let LOGU=null;
+function renderLogin(){
+  const us=S.users.filter(u=>u.actif);
+  app.innerHTML=`<div class="login" style="grid-column:1/-1"><div class="lg-l"><div><div style="font:600 14px Inter;color:#9fb0d8">NOMA 360 — Business Management</div><h1 style="margin-top:10px">Une entreprise, quatre secteurs, un seul centre de contrôle.</h1></div><p>Chaque opération est enregistrée, attribuée à un collaborateur, contrôlable et exploitable dans les rapports de gestion.</p><div class="secs">${SK.map(s=>`<div style="border-left:4px solid ${SECT[s].c}"><b>${SECT[s].n}</b><small>${{lib:'Ventes, stock, clôture',pre:'Dépôts, reçus, WhatsApp',eau:'Production, ventes, pertes',imp:'Commandes validées, production'}[s]}</small></div>`).join('')}</div></div>
+  <div class="lg-r"><h2>Connexion</h2><p class="mute" style="margin:0">Choisissez votre compte puis saisissez votre code PIN personnel.</p><div class="users">${us.map(u=>`<button type="button" data-a="pickU" data-id="${u.id}" class="${LOGU===u.id?'on':''}"><b>${esc(u.nom)}</b><small>${ROLES[u.role]}${u.sect?' · '+SECT[u.sect].n:''}</small></button>`).join('')}</div>
+  <form id="lf" class="row" style="max-width:420px"><input type="password" name="pin" inputmode="numeric" placeholder="Code PIN" autocomplete="off" style="flex:1" aria-label="Code PIN" ${LOGU?'':'disabled'}><button class="btn p" data-a="login" type="submit" ${LOGU?'':'disabled'}>Se connecter</button></form>
+  <p class="mute small">Démonstration — codes PIN : Propriétaire 0000 · Librairie 1111 / 1212 · Pressing 2222 / 2323 · Eau 3333 / 3434 · Imprimerie 4444 / 4545. Données fictives enregistrées sur cet appareil.</p></div></div>`;
+  if(LOGU)$('#lf input')?.focus()}
+
+/* ================= actions ================= */
+const A={};
+A.logout=()=>{audit('Déconnexion','',ME.nom);save();ME=null;LOGU=null;try{sessionStorage.removeItem('noma.me')}catch(e){}history.replaceState(null,'',location.pathname+location.search);render()};
+A.pickU=e=>{LOGU=e.dataset.id;renderLogin()};
+A.login=()=>{const u=user(LOGU);const pin=$('#lf [name=pin]').value;if(!u||u.pin!==pin){S.audit.push({id:uid(),at:now(),u:LOGU,action:'Échec de connexion',sect:u?.sect||'',detail:'Code PIN incorrect',avant:null,apres:null});save();toast('Code PIN incorrect','bad');return}
+  ME=u;try{sessionStorage.setItem('noma.me',u.id)}catch(e){}audit('Connexion',u.sect||'',u.nom);save();render()};
+A.close=closeM;
+A.mok=()=>{const v=fv();if(DLG.motifReq!==false&&$('#mf [name=motif]')&&!v.motif?.trim()){toast('Le motif est obligatoire','bad');return}const fn=DLG.ok;closeM();fn&&fn(v)};
+A.tab=e=>{TAB[e.dataset.r]=e.dataset.t;render()};
+A.per=e=>{UI.df.per=e.dataset.p;if(e.dataset.p==='perso'&&!UI.df.from){UI.df.from=addDays(today(),-30);UI.df.to=today()}render()};
+A.preF=e=>{UI.preF=e.dataset.f;render()};A.impF=e=>{UI.impF=e.dataset.f;TAB.imprimerie='commandes';render()};A.trxF=e=>{UI.trxF=e.dataset.f;render()};
+A.cal=e=>{const[y,m]=UI.calM.split('-').map(Number);const d=new Date(y,m-1+(+e.dataset.d),1);UI.calM=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
+A.cartAdd=()=>{const a=art($('#pa').value),q=Math.floor(num($('#pq').value));if(!a||q<=0)return toast('Quantité invalide','bad');const inCart=sum(UI.cart.filter(l=>l.art===a.id),l=>l.qte);if(q+inCart>a.qte){if(!OFF())return toast(`Stock insuffisant : ${N(a.qte)} disponible(s)`,'bad');toast('Stock local insuffisant : vente acceptée hors connexion, contrôlée à la synchronisation','bad')}const ex=UI.cart.find(l=>l.art===a.id);ex?ex.qte+=q:UI.cart.push({art:a.id,qte:q,pu:a.pv});render()};
+A.cartDel=e=>{UI.cart.splice(+e.dataset.i,1);render()};A.cartClear=()=>{UI.cart=[];render()};
+A.venteLib=()=>{const v=Object.fromEntries(new FormData($('#vf')).entries());const remise=num(v.remise||0);const tot=sum(UI.cart,l=>l.qte*l.pu);
+  need(remise<=tot,'La remise dépasse le total');if(v.mode==='credit')need(v.client?.trim(),'Le nom du client est obligatoire pour une vente à crédit');
+  if(!OFF())for(const l of UI.cart)need(art(l.art).qte>=l.qte,'Stock insuffisant pour '+art(l.art).nom);
+  const d=venteLib({lignes:UI.cart,mode:v.mode,client:v.client?.trim(),tel:v.tel?.trim(),remise,avance:num(v.avance||0)},C());UI.cart=[];save();render();toast('Vente '+d.num+' enregistrée','ok');openReceipt(d)};
+A.ticket=e=>openReceipt(docById(e.dataset.id));
+A.rcptFmt=e=>openReceipt(docById(e.dataset.id),e.dataset.f==='1');
+A.rcptPdf=e=>receiptPdf(docById(e.dataset.id),e.dataset.f==='1');
+A.payDoc=e=>payForm(docById(e.dataset.id));
+A.payOk=e=>{const d=docById(e.dataset.id),v=fv(),m=num(v.montant);need(m>0,'Montant invalide');need(m<=reste(d)+0.5,'Le montant dépasse le solde restant ('+F(reste(d))+')');encaisser(d,m,v.mode,C(),'Encaissement '+SECT[d.sect].n.toLowerCase());save();closeM();render();toast('Encaissement enregistré','ok');if(d.sect==='pre')preOpen(d);if(d.sect==='imp')impOpen(d)};
+A.annulVente=e=>{const d=docById(e.dataset.id);confirmBox('Annuler la vente '+esc(d.num),'La vente sera marquée annulée (jamais supprimée), le stock sera réintégré et les sommes encaissées feront l’objet d’une régularisation.',v=>{const c=C();d.annule=true;d.annulMotif=v.motif;
+  if(d.sect==='lib')d.lignes.forEach(l=>mvt(l.art,'retour',l.qte,'Annulation vente',d.num,c));const p=paid(d);if(p)recette(d.sect,'Régularisation — annulation '+d.num,-p,d.pays[0]?.mode||'esp',d.num,c,{isReg:true,motif:v.motif});
+  audit('Annulation de vente',d.sect,`${d.num} — motif : ${v.motif}`,'active','annulée');notify(`Vente annulée : ${d.num} (${F(d.total)}) — ${v.motif}`,{sect:d.sect,link:SECT[d.sect].r,level:'warn'});save();render();toast('Vente annulée et régularisée','ok')},{motif:'Motif de l’annulation',k:'bad',ok:'Annuler la vente'})};
+A.artForm=e=>{const a=e.dataset.id?art(e.dataset.id):null;const s=a?.sect||e.dataset.s||mySects()[0];
+  modal(a?'Modifier l’article':'Nouvel article',`<div class="form">${!a&&isOwner()?fld('sect','Secteur','select',{opts:SK.map(k=>[k,SECT[k].n]),v:s}):`<input type="hidden" name="sect" value="${s}">`}${fld('code','Code unique','text',{v:a?.code||'',req:1})}${fld('nom','Désignation','text',{v:a?.nom,req:1})}${fld('cat','Catégorie','text',{v:a?.cat})}${fld('unite','Unité','text',{v:a?.unite||'unité'})}${fld('pa','Prix d’achat unitaire','number',{v:a?.pa??''})}${fld('pv','Prix de vente unitaire','number',{v:a?.pv??0})}${fld('fourn','Fournisseur','text',{v:a?.fourn})}${fld('seuil','Seuil minimum','number',{v:a?.seuil??0})}${a?'':fld('qte','Quantité initiale','number',{v:0})}${fld('desc','Description','text',{v:a?.desc,full:1})}${a?`<label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="actif" ${a.actif?'checked':''} style="width:22px;min-height:22px"> Article actif</label>`:''}</div>`,
+  `<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="artSave" data-id="${a?.id||''}">Enregistrer</button>`)};
+A.artSave=e=>{const v=fv();need(v.code.trim()&&v.nom.trim(),'Code et désignation obligatoires');need(!S.arts.some(x=>x.code.toLowerCase()===v.code.trim().toLowerCase()&&x.id!==e.dataset.id),'Ce code existe déjà');
+  const o={code:v.code.trim(),nom:v.nom.trim(),cat:v.cat.trim(),unite:v.unite.trim()||'unité',pa:num(v.pa),pv:num(v.pv),fourn:v.fourn.trim(),seuil:num(v.seuil),desc:v.desc.trim()};
+  if(e.dataset.id){const a=art(e.dataset.id);const av=snap(a);Object.assign(a,o,{actif:!!v.actif});audit('Modification article',a.sect,a.code+' '+a.nom,av,snap(a))}
+  else{const a={id:uid(),sect:v.sect,qte:0,actif:true,dateAppro:today(),...o};S.arts.push(a);if(num(v.qte)>0)mvt(a.id,'entree',num(v.qte),'Stock initial','INIT',C());audit('Création article',a.sect,a.code+' '+a.nom,null,snap(a))}
+  save();closeM();render();toast('Article enregistré','ok')};
+A.entreeForm=e=>{const s=e.dataset.s;const arts=S.arts.filter(a=>(s?a.sect===s:inScope(a.sect))&&a.actif);
+  modal('Entrée de stock (réception)',`<div class="form">${fld('art','Article','select',{opts:arts.map(a=>[a.id,`${SECT[a.sect].n} · ${a.code} — ${a.nom}`]),full:1})}${fld('qte','Quantité reçue','number',{req:1})}${fld('pa','Prix d’achat unitaire','number',{v:arts[0]?.pa})}${fld('fourn','Fournisseur','text',{v:arts[0]?.fourn})}${fld('date','Date de réception','date',{v:today()})}${fld('ref','Référence de la facture','text')}${fld('justif','Justificatif (photo ou PDF)','file',{attr:'accept="image/*,.pdf"'})}<label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="payee" checked style="width:22px;min-height:22px"> Payée depuis la caisse du secteur (crée une dépense « Achat de stock »)</label></div>`,
+  `<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="entreeSave">Valider l’entrée</button>`)};
+A.entreeSave=async()=>{const v=fv();const a=art(v.art),q=num(v.qte);need(a&&q>0,'Quantité invalide');const justif=await readFiles($('#mf [name=justif]'));
+  const c={u:ME.id,at:(v.date||today())+now().slice(10)};const av=a.pa;a.pa=num(v.pa)||a.pa;a.fourn=v.fourn||a.fourn;a.dateAppro=v.date;
+  mvt(a.id,'entree',q,'Réception fournisseur',v.ref,c,{fourn:v.fourn,justif:justif.length?justif:null});
+  if(v.payee)depense({sect:a.sect,cat:STOCK_CAT,motif:`Achat ${a.nom} ×${q}`,montant:q*a.pa,mode:'esp',ref:v.ref,justif:justif.length?justif:null},c);
+  audit('Entrée de stock',a.sect,`${a.nom} +${q} (facture ${v.ref||'—'})`,av!==a.pa?'PA '+av:null,av!==a.pa?'PA '+a.pa:null);save();closeM();render();toast('Stock mis à jour','ok')};
+A.sortieForm=()=>{const arts=S.arts.filter(a=>inScope(a.sect)&&a.actif);
+  modal('Sortie / consommation',`<div class="form">${fld('art','Article','select',{opts:arts.map(a=>[a.id,`${SECT[a.sect].n} · ${a.nom} (stock ${N(a.qte)})`]),full:1})}${fld('type','Type','select',{opts:[['conso','Consommation'],['perte','Perte / casse'],['sortie','Autre sortie']]})}${fld('qte','Quantité','number',{req:1})}${fld('motif','Motif','text',{req:1,full:1})}</div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="sortieSave">Enregistrer</button>`)};
+A.sortieSave=()=>{const v=fv(),a=art(v.art),q=num(v.qte);need(q>0&&q<=a.qte,'Quantité invalide ou supérieure au stock');need(v.motif.trim(),'Motif obligatoire');mvt(a.id,v.type,-q,v.motif,'',C());audit('Sortie de stock',a.sect,`${a.nom} −${q} (${MT[v.type]}) — ${v.motif}`);save();closeM();render();toast('Sortie enregistrée','ok')};
+A.invSave=e=>{const s=e.dataset.s;const v=Object.fromEntries(new FormData($('#invf')).entries());const c=C();const ec=[];let n=0;
+  S.arts.filter(a=>a.sect===s&&a.actif).forEach(a=>{if(v[a.id]===''||v[a.id]==null)return;n++;const d=num(v[a.id])-a.qte;if(d){ec.push({nom:a.nom,d,val:d*a.pa});mvt(a.id,'inventaire',d,'Inventaire physique'+(v.motif?' — '+v.motif:''),'INV',c)}});
+  need(n>0,'Saisissez au moins une quantité comptée');const i={id:uid(),at:c.at,sect:s,u:c.u,n,ecarts:ec,val:sum(ec,x=>x.val)};S.inv.push(i);
+  audit('Inventaire physique',s,`${n} article(s) comptés, ${ec.length} écart(s), valeur ${F(i.val)}`,null,JSON.stringify(ec));if(ec.length)notify(`Inventaire ${SECT[s].n} : ${ec.length} écart(s) pour ${F(i.val)}`,{sect:s,link:'stocks',level:'warn'});save();render();toast('Inventaire enregistré','ok')};
+A.clotSend=e=>{const s=e.dataset.s,date=e.dataset.d;const v=Object.fromEntries(new FormData($('#cf')).entries());need(v.phys!=='','Saisissez le solde physique compté');
+  need(!S.clot.some(c=>c.sect===s&&c.date===date),'Cette journée est déjà clôturée');const th=caisse(s,date).esp,ph=num(v.phys);
+  const c={id:uid(),num:nextNum('CLO-'+s.toUpperCase(),date+'T20:00'),sect:s,date,at:now(),u:ME.id,theo:th,phys:ph,ecart:ph-th,obs:v.obs||'',statut:'transmise'};S.clot.push(tagOp(c));
+  audit('Clôture journalière',s,`${c.num} : théorique ${F(th)}, physique ${F(ph)}, écart ${F(c.ecart)}`,null,snap(c));
+  notify(`Clôture ${SECT[s].n} du ${fd(date)} transmise par ${ME.nom}${c.ecart?` — ÉCART ${F(c.ecart)}`:' — sans écart'}`,{sect:s,link:'finances',level:c.ecart?'bad':'info'});save();render();toast('Clôture transmise','ok')};
+A.clotVal=e=>{const c=S.clot.find(x=>x.id===e.dataset.id);c.statut='validee';c.val={u:ME.id,at:now()};audit('Validation clôture',c.sect,c.num,'transmise','validée');save();render();toast('Clôture validée','ok')};
+A.clotReg=e=>{const c=S.clot.find(x=>x.id===e.dataset.id);confirmBox('Régulariser l’écart '+esc(c.num),`Une opération « Écart de caisse » de ${F(c.ecart)} sera passée sur la caisse ${SECT[c.sect].n} pour aligner le solde théorique sur le solde physique. L’écart initial reste tracé.`,v=>{const cc=C();if(c.ecart>0)recette(c.sect,'Écart de caisse (excédent) '+c.num,c.ecart,'esp',c.num,cc,{isReg:true,motif:v.motif});else S.trx.push({id:uid(),num:nextNum('DEP',cc.at),at:cc.at,sect:c.sect,type:'depense',cat:'Écart de caisse',motif:v.motif,montant:-c.ecart,mode:'esp',u:cc.u,ref:c.num,statut:'valide',isReg:true,appr:{u:cc.u,at:cc.at}});c.reg=true;audit('Régularisation écart de caisse',c.sect,`${c.num} : ${F(c.ecart)} — ${v.motif}`);save();render();toast('Écart régularisé','ok')},{motif:'Motif / explication'})};
+A.depForm=e=>{const s=e.dataset.s||mySects()[0];const ss=e.dataset.s?[s]:mySects();
+  modal('Nouvelle dépense',`<div class="form">${ss.length>1?fld('sect','Secteur','select',{opts:ss.map(k=>[k,SECT[k].n]),v:s,attr:'data-depsect'}):`<input type="hidden" name="sect" value="${s}">`}${fld('cat','Catégorie','select',{opts:DEP_CATS[s].filter(c=>c!==STOCK_CAT)})}${fld('montant','Montant (FCFA)','number',{req:1})}${fld('mode','Mode de paiement','select',{opts:[['esp','Espèces'],['momo','Mobile money']]})}${fld('date','Date','date',{v:today()})}${fld('motif','Motif','text',{req:1,full:1})}${fld('justif','Justificatif (photo ou PDF)','file',{full:1,attr:'accept="image/*,.pdf"'})}</div><p class="mute small">Au-delà de ${F(S.p.seuil)} ou pour les catégories sensibles (${esc(S.p.sensibles.join(', '))}), la dépense est soumise à la validation du propriétaire avant décaissement.</p>`,
+  `<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="depSave">Enregistrer</button>`)};
+A.depSave=async()=>{const v=fv();const m=num(v.montant);need(m>0,'Montant invalide');need(v.motif.trim(),'Motif obligatoire');const j=await readFiles($('#mf [name=justif]'));
+  const t=depense({sect:v.sect,cat:v.cat,motif:v.motif.trim(),montant:m,mode:v.mode,justif:j.length?j:null},{u:ME.id,at:(v.date||today())+now().slice(10)});save();closeM();render();toast(t.statut==='attente'?'Dépense soumise à validation':'Dépense enregistrée',t.statut==='attente'?'':'ok')};
+A.depVal=e=>{const t=S.trx.find(x=>x.id===e.dataset.id);const ok=e.dataset.d==='1';const fin=motif=>{t.statut=ok?'valide':'refusee';t.appr={u:ME.id,at:now(),motif};audit(ok?'Dépense approuvée':'Dépense refusée',t.sect,`${t.num} ${t.cat} ${F(t.montant)}${motif?' — '+motif:''}`,'attente',t.statut);notify(`Votre dépense ${t.num} (${F(t.montant)}) a été ${ok?'approuvée':'refusée'}${motif?' : '+motif:''}`,{to:t.u,sect:t.sect,link:'finances',level:ok?'ok':'warn'});save();render();toast(ok?'Dépense approuvée':'Dépense refusée',ok?'ok':'')};
+  if(ok)confirmBox('Approuver la dépense '+esc(t.num),`${esc(SECT[t.sect].n)} · ${esc(t.cat)} · <b>${F(t.montant)}</b><br>${esc(t.motif)}<br>Demandeur : ${esc(uname(t.u))}`,()=>fin(''),{ok:'Approuver',k:'ok'});else confirmBox('Refuser la dépense '+esc(t.num),`${esc(t.cat)} · ${F(t.montant)}`,v=>fin(v.motif),{motif:'Motif du refus',k:'bad',ok:'Refuser'})};
+A.trxAnnul=e=>{const t=S.trx.find(x=>x.id===e.dataset.id);confirmBox('Annuler la transaction '+esc(t.num),`Une opération de régularisation de ${F(-t.montant)} sera créée. La transaction initiale reste visible dans l’historique.`,v=>{const c=C();const r={...t,id:uid(),num:nextNum('REG',c.at),at:c.at,u:c.u,montant:-t.montant,cat:'Régularisation de '+t.num,motif:v.motif,isReg:true,ref:t.num};S.trx.push(r);const d=[...S.vlib,...S.veau,...S.pre,...S.imp].find(x=>x.num===t.ref);if(d&&t.type==='recette')d.pays.push({at:c.at,montant:-t.montant,mode:t.mode,u:c.u,reg:true});t.annul={u:c.u,at:c.at,motif:v.motif};audit('Annulation transaction',t.sect,`${t.num} (${F(t.montant)}) — ${v.motif}`,snap({statut:t.statut}),'annulée par '+r.num);notify(`Transaction annulée : ${t.num} ${F(t.montant)} — ${v.motif}`,{sect:t.sect,link:'finances',level:'warn'});save();render();toast('Régularisation créée','ok')},{motif:'Motif de l’annulation',k:'bad',ok:'Annuler'})};
+A.trForm=()=>modal('Transfert entre caisses',`<div class="form">${fld('from','Caisse émettrice','select',{opts:SK.map(k=>[k,SECT[k].n+' ('+N(caisse(k).esp)+')'])})}${fld('to','Caisse réceptrice','select',{opts:SK.map(k=>[k,SECT[k].n]),v:'imp'})}${fld('montant','Montant (espèces)','number',{req:1})}${fld('motif','Motif','text',{req:1})}</div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="trSave">Valider le transfert</button>`);
+A.trSave=()=>{const v=fv(),m=num(v.montant);need(v.from!==v.to,'Choisissez deux caisses différentes');need(m>0&&m<=caisse(v.from).esp,'Montant invalide ou supérieur au solde espèces');const c=C();const t={id:uid(),num:nextNum('TRF',c.at),at:c.at,sect:v.from,from:v.from,to:v.to,type:'transfert',cat:'Transfert interne',motif:v.motif,montant:m,mode:'esp',u:c.u,statut:'valide'};S.trx.push(t);audit('Transfert interne',v.from,`${t.num} : ${SECT[v.from].n} → ${SECT[v.to].n}, ${F(m)} — ${v.motif}`,null,snap(t));save();closeM();render();toast('Transfert enregistré','ok')};
+A.depot=()=>{const v=Object.fromEntries(new FormData($('#pf')).entries());const ls=S.p.tarifsPre.filter(t=>num(v['q_'+t.id])>0).map(t=>({cat:t.n,qte:Math.floor(num(v['q_'+t.id])),pu:t.p}));
+  need(v.client.trim()&&v.tel.trim(),'Nom et téléphone du client obligatoires');need(ls.length,'Ajoutez au moins un vêtement');need(v.dateLiv>=today(),'La date de livraison doit être aujourd’hui ou plus tard');
+  const d=depotPre({client:v.client.trim(),tel:v.tel.trim(),lignes:ls,dateLiv:v.dateLiv,avance:num(v.avance),mode:v.mode},C());save();render();toast('Dépôt '+d.num+' enregistré','ok');openReceipt(d)};
+A.preOpen=e=>preOpen(docById(e.dataset.id));
+A.preNext=e=>{const d=docById(e.dataset.id);const nx=PRE_ORD[PRE_ORD.indexOf(d.statut)+1];
+  if(nx==='livree'){const r=S.p.livraison;if(r==='integral'&&reste(d)>0)return toast(`Livraison bloquée : paiement intégral exigé (reste ${F(reste(d))}). Encaissez d’abord le solde.`,'bad');if(r==='avance'&&paid(d)<d.total*.5)return toast(`Livraison bloquée : avance minimale de 50 % exigée (payé ${F(paid(d))}).`,'bad')}
+  statutPre(d,nx,C());save();render();preOpen(d);toast('Statut : '+PRE_ST[nx],'ok')};
+A.waLog=e=>{const d=docById(e.dataset.id);d.wa.push({at:now(),u:ME.id});audit('Notification WhatsApp','pre',`${d.num} — message « commande prête » préparé pour ${d.tel}`);save();setTimeout(()=>preOpen(d),50);return'link'};
+A.tarifForm=e=>{const t=S.p.tarifsPre.find(x=>x.id===e.dataset.id);modal(t?'Modifier la catégorie':'Nouvelle catégorie',`<div class="form">${fld('n','Catégorie','text',{v:t?.n,req:1})}${fld('p','Tarif unitaire (FCFA)','number',{v:t?.p,req:1})}${t?fld('actif','État','select',{opts:[['1','Active'],['0','Désactivée']],v:t.actif?'1':'0'}):''}</div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="tarifSave" data-id="${t?.id||''}">Enregistrer</button>`)};
+A.tarifSave=e=>{const v=fv();need(v.n.trim(),'Nom obligatoire');let t=S.p.tarifsPre.find(x=>x.id===e.dataset.id);const av=snap(t);if(!t){t={id:uid(),actif:true};S.p.tarifsPre.push(t)}t.n=v.n.trim();t.p=num(v.p);if(v.actif)t.actif=v.actif==='1';audit(av?'Modification tarif pressing':'Nouvelle catégorie pressing','pre',t.n+' : '+F(t.p),av,snap(t));save();closeM();render()};
+A.prodEau=()=>{const v=Object.fromEntries(new FormData($('#ef')).entries());const s=Math.floor(num(v.sachets)),r=Math.floor(num(v.rejets));need(s>0,'Quantité produite invalide');need(r<=s,'Les rejets dépassent la production');const pc=Math.floor(num(v.parCarton))||30;
+  prodEau({date:v.date,sachets:s,rejets:r,parCarton:pc,cartons:v.cartons?Math.floor(num(v.cartons)):Math.floor((s-r)/pc),obs:v.obs},C());save();render();toast('Production enregistrée','ok')};
+A.venteEau=()=>{const v=Object.fromEntries(new FormData($('#evf')).entries());const q=Math.floor(num(v.qte));need(v.client.trim(),'Client obligatoire');need(q>0,'Quantité invalide');need(OFF()||q<=stockEau(),'Stock insuffisant ('+N(stockEau())+' sachets)');
+  const d=venteEau({client:v.client.trim(),tel:v.tel.trim(),qte:q,pu:num(v.pu),mode:v.mode},C());save();render();toast('Vente '+d.num+' enregistrée','ok')};
+A.perteEau=()=>{const v=Object.fromEntries(new FormData($('#epf')).entries());const q=Math.floor(num(v.qte));need(q>0,'Quantité invalide');need(v.motif.trim(),'Le motif est obligatoire');perteEau({date:v.date,qte:q,motif:v.motif.trim()},C());notify(`Perte déclarée (eau) : ${N(q)} sachets — ${v.motif} (${ME.nom})`,{sect:'eau',link:'eau',level:'warn'});save();render();toast('Perte déclarée','ok')};
+async function impVals(){const v=Object.fromEntries(new FormData($('#if')).entries());need(v.client.trim()&&v.tel.trim(),'Nom et téléphone du client obligatoires');need(num(v.qte)>0,'Quantité invalide');need(num(v.prix)>0,'Prix client obligatoire');need(v.desc.trim(),'Description du travail obligatoire');
+  return{client:v.client.trim(),tel:v.tel.trim(),prest:v.prest,qte:num(v.qte),dims:v.dims.trim(),dateLiv:v.dateLiv,desc:v.desc.trim(),coutEst:num(v.coutEst),prix:num(v.prix),avance:num(v.avance||0),mode:v.mode,files:await readFiles($('#if [name=files]'))}}
+A.impNew=async()=>{const o=await impVals();if(o.prix<o.coutEst)toast('Attention : prix inférieur au coût estimatif','bad');const d=cmdImp(o,C());save();TAB.imprimerie='commandes';UI.impF='actives';render();toast(d.num+' soumise pour validation','ok');impOpen(d)};
+A.impEdit=e=>{const d=docById(e.dataset.id);closeM();TAB.imprimerie='edit';$('#main').innerHTML=head('Modifier '+esc(d.num),d.statut==='validee'||d.statut==='attente_production'?'Attention : toute modification importante (prix, quantité, prestation, description, dimensions) relance la validation du propriétaire.':'')+impForm(d);scrollTo(0,0)};
+A.impSave=async e=>{const d=docById(e.dataset.id);const o=await impVals();const keys=['prest','desc','qte','dims','coutEst','prix'];const av=snap(d);const imp=keys.some(k=>String(d[k])!==String(o[k]));
+  ['client','tel','prest','qte','dims','dateLiv','desc','coutEst','prix'].forEach(k=>d[k]=o[k]);d.total=d.prix;if(o.files.length)d.files=[...d.files,...o.files];
+  const c=C();if(imp||d.statut==='a_modifier'){const was=d.statut;d.statut='attente_validation';d.impAt=null;d.hist.push({at:c.at,u:c.u,st:'attente_validation',note:was==='a_modifier'?'Modifiée et resoumise':'Modification importante après approbation — nouvelle validation requise'});d.valids.push({at:c.at,u:c.u,decision:'invalidee',motif:'Modification'});d.valids=d.valids.map(v=>v.decision==='approuvee'?{...v,decision:'approuvee_annulee'}:v);notify(`Commande ${d.num} modifiée — nouvelle validation requise (${d.client}, ${F(d.prix)})`,{sect:'imp',link:'imprimerie',level:'warn'})}
+  audit('Modification commande imprimerie','imp',d.num+(imp?' — modification importante, revalidation requise':''),av,snap(d));save();TAB.imprimerie='commandes';render();impOpen(d);toast('Commande mise à jour','ok')};
+A.impOpen=e=>impOpen(docById(e.dataset.id));
+A.impVal=e=>{const d=docById(e.dataset.id);const dec=e.dataset.d;const motif=($('#mf [name=motif]')?.value||'').trim();if(dec!=='approuvee')need(motif,'Le motif est obligatoire pour un refus ou un retour');
+  const go_=()=>{try{validerImp(d,dec,motif,C());if(dec==='approuvee')d.impAt=now();save();render();impOpen(d);toast('Décision enregistrée','ok')}catch(err){toast(err.message,'bad')}};
+  if(dec==='approuvee')confirmBox('Approuver '+esc(d.num),`${esc(d.client)} · ${esc(d.prest)} × ${N(d.qte)}<br>Prix ${F(d.prix)} · coût estimatif ${F(d.coutEst)} · marge ${F(d.prix-d.coutEst)}<br>La commande pourra ensuite passer en production.`,go_,{ok:'Approuver',k:'ok'});else go_()};
+A.impSt=e=>{const d=docById(e.dataset.id),st=e.dataset.s;const run=()=>{try{statutImp(d,st,C());save();render();impOpen(d);toast('Statut : '+IMP_ST[st],'ok')}catch(err){toast(err.message,'bad')}};if(st==='annulee')confirmBox('Annuler '+esc(d.num),'La commande sera annulée (elle reste dans l’historique).',v=>{d.hist.push({at:now(),u:ME.id,st:d.statut,note:'Motif d’annulation : '+v.motif});run()},{motif:'Motif',k:'bad',ok:'Annuler la commande'});else run()};
+A.impConso=e=>{const d=docById(e.dataset.id);const arts=S.arts.filter(a=>a.sect==='imp'&&a.actif);modal('Consommation — '+esc(d.num),`<div class="form">${fld('art','Matière','select',{opts:arts.map(a=>[a.id,`${a.nom} (stock ${N(a.qte)} ${a.unite}, ${N(a.pa)} F)`]),full:1})}${fld('qte','Quantité consommée','number',{req:1})}</div>`,`<button class="btn" type="button" data-a="impOpen" data-id="${d.id}">Retour</button><button class="btn ok" type="button" data-a="consoSave" data-id="${d.id}">Rattacher</button>`)};
+A.consoSave=e=>{const d=docById(e.dataset.id),v=fv(),a=art(v.art),q=num(v.qte);need(q>0&&q<=a.qte,'Quantité invalide ou supérieure au stock');mvt(a.id,'conso',-q,'Consommation commande',d.num,C());audit('Consommation matière','imp',`${d.num} : ${a.nom} −${q}`);save();render();impOpen(d)};
+A.impAutres=e=>{const d=docById(e.dataset.id);modal('Autres coûts réels — '+esc(d.num),`<div class="form">${fld('v','Montant des autres coûts réels (main-d’œuvre, sous-traitance…)','number',{v:d.autresCouts,full:1})}</div>`,`<button class="btn" type="button" data-a="impOpen" data-id="${d.id}">Retour</button><button class="btn ok" type="button" data-a="autresSave" data-id="${d.id}">Enregistrer</button>`)};
+A.autresSave=e=>{const d=docById(e.dataset.id);const av=d.autresCouts;d.autresCouts=num(fv().v);audit('Coût réel imprimerie','imp',d.num,String(av),String(d.autresCouts));save();render();impOpen(d)};
+A.prestForm=e=>{const p=S.p.prests.find(x=>x.id===e.dataset.id);modal(p?'Renommer la prestation':'Nouvelle prestation',`<div class="form">${fld('n','Nom de la prestation','text',{v:p?.n,req:1,full:1})}</div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="prestSave" data-id="${p?.id||''}">Enregistrer</button>`)};
+A.prestSave=e=>{const n=fv().n.trim();need(n,'Nom obligatoire');let p=S.p.prests.find(x=>x.id===e.dataset.id);const av=p?.n;if(p){S.imp.forEach(d=>{if(d.prest===p.n)d.prest=n});p.n=n}else S.p.prests.push(p={id:uid(),n,actif:true});audit(av?'Prestation renommée':'Nouvelle prestation','imp',n,av,n);save();closeM();render()};
+A.prestTog=e=>{const p=S.p.prests.find(x=>x.id===e.dataset.id);p.actif=!p.actif;audit('Prestation '+(p.actif?'activée':'désactivée'),'imp',p.n);save();render()};
+A.userForm=e=>{const u=user(e.dataset.id);modal(u?'Modifier le collaborateur':'Nouveau collaborateur',`<div class="form">${fld('nom','Nom complet','text',{v:u?.nom,req:1})}${fld('role','Profil','select',{opts:['resp','agent','caissier'].map(r=>[r,ROLES[r]]),v:u?.role})}${fld('sect','Secteur','select',{opts:SK.map(k=>[k,SECT[k].n]),v:u?.sect})}${fld('pin','Code PIN (4 à 6 chiffres)','text',{v:'',attr:`inputmode="numeric" placeholder="${u?'inchangé si vide':''}"`})}<label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="valImp" ${u?.valImp?'checked':''} style="width:22px;min-height:22px"> Expressément habilité à valider les commandes d’impression (jamais les siennes)</label></div>`,`<button class="btn" type="button" data-a="close">Annuler</button><button class="btn ok" type="button" data-a="userSave" data-id="${u?.id||''}">Enregistrer</button>`)};
+A.userSave=e=>{const v=fv();need(v.nom.trim(),'Nom obligatoire');let u=user(e.dataset.id);if(!u||v.pin)need(/^\d{4,6}$/.test(v.pin),'Le code PIN doit comporter 4 à 6 chiffres');need(!S.users.some(x=>x.pin===v.pin&&x.id!==u?.id)||!v.pin,'Ce code PIN est déjà utilisé');
+  const av=snap(u&&{...u,pin:'***'});if(!u){u={id:uid(),actif:true,at:now()};S.users.push(u)}Object.assign(u,{nom:v.nom.trim(),role:v.role,sect:v.sect,valImp:!!v.valImp});if(v.pin)u.pin=v.pin;
+  audit(av?'Modification collaborateur':'Création collaborateur',u.sect,u.nom+' — '+ROLES[u.role],av,snap({...u,pin:'***'}));save();closeM();render();toast('Collaborateur enregistré','ok')};
+A.userTog=e=>{const u=user(e.dataset.id);u.actif=!u.actif;audit(u.actif?'Réactivation compte':'Désactivation compte',u.sect,u.nom);save();render()};
+A.rolesSave=()=>{const fd_=new FormData($('#rf'));const av=JSON.stringify(S.roles);['resp','agent','caissier'].forEach(r=>Object.keys(PERMS).forEach(k=>S.roles[r][k]=fd_.has(r+'.'+k)?1:0));audit('Modification des droits','','Droits par profil',av,JSON.stringify(S.roles));save();render();toast('Droits enregistrés','ok')};
+A.notifGo=e=>{const n=S.notifs.find(x=>x.id===e.dataset.id);n.lu=true;save();go(n.link)};
+A.notifAll=()=>{myNotifs().forEach(n=>n.lu=true);save();render()};
+A.audView=e=>{const x=S.audit.find(a=>a.id===e.dataset.id);const pr=s=>{try{return JSON.stringify(JSON.parse(s),null,1)}catch(_){return s}};modal('Détail de l’action',`<p><b>${esc(x.action)}</b> — ${esc(x.detail)}<br><span class="mute">${fd(x.at)} · ${esc(uname(x.u))}</span></p><div class="g2"><div><h3>Avant</h3><pre style="font-size:12px;white-space:pre-wrap">${esc(pr(x.avant)||'—')}</pre></div><div><h3>Après</h3><pre style="font-size:12px;white-space:pre-wrap">${esc(pr(x.apres)||'—')}</pre></div></div>`,'',{focus:false})};
+A.viewfile=e=>modal(esc(e.dataset.n),`<img src="${esc(e.dataset.src)}" alt="${esc(e.dataset.n)}" style="max-width:100%;border-radius:8px">`,'',{focus:false});
+A.paramSave=()=>{const v=Object.fromEntries(new FormData($('#sf')).entries());const p=S.p;const av=snap({seuil:p.seuil,sensibles:p.sensibles,livraison:p.livraison,soldes:p.soldes});
+  Object.assign(p,{ent:v.ent.trim()||'NOMA 360',tel:v.tel,adr:v.adr,wa:v.wa,seuil:num(v.seuil),retardJours:num(v.retardJours)||15,sensibles:v.sensibles.split(',').map(s=>s.trim()).filter(Boolean),livraison:v.livraison,stockEauInit:num(v.stockEauInit)});SK.forEach(s=>p.soldes[s]={esp:num(v['se_'+s]),momo:num(v['sm_'+s])});
+  audit('Modification des paramètres','','Paramètres généraux',av,snap({seuil:p.seuil,sensibles:p.sensibles,livraison:p.livraison,soldes:p.soldes}));save();render();toast('Paramètres enregistrés','ok')};
+A.backup=()=>{audit('Sauvegarde exportée','','Sauvegarde complète');save();saveFile(`NOMA360_sauvegarde_${today()}.json`,JSON.stringify(S))};
+A.reset=()=>confirmBox('Réinitialiser les données','Toutes les données de cet appareil seront remplacées par le jeu de démonstration. Téléchargez une sauvegarde avant si nécessaire.',()=>{SEEDING=true;seed();SEEDING=false;migrate();save();ME=S.users[0];UI.cart=[];render();toast('Données de démonstration rechargées','ok')},{k:'bad',ok:'Réinitialiser'});
+A.expPdf=exportPdf;A.expXls=exportXls;
+A.netToggle=()=>{S.offline=!S.offline;save();if(!OFF()&&S.outbox.some(o=>o.status==='attente'))syncNow(false);else{render();toast(S.offline?'Coupure réseau simulée : les saisies restent sur cet appareil':'Réseau rétabli')}};
+A.sync=()=>syncNow(false);A.syncReplay=()=>syncNow(true);
+A.goInv=e=>{TAB.stocks='inventaire';UI.invS=e.dataset.s;go('stocks')};
+A.conflitRes=e=>{const c=S.conflits.find(x=>x.id===e.dataset.id);confirmBox('Régulariser le conflit',esc(c.msg),v=>{c.res={u:ME.id,at:now(),motif:v.motif};audit('Conflit de synchronisation régularisé',c.sect,`${c.msg} — ${v.motif}`);save();render();toast('Conflit régularisé','ok')},{motif:'Comment a-t-il été régularisé ? (inventaire, retour client…)',ok:'Valider'})};
+
+/* ================= liaison des événements ================= */
+document.addEventListener('click',e=>{
+  const th=e.target.closest('th[data-sort]');if(th){sortTable(th);return}
+  const el=e.target.closest('[data-a]');if(!el)return;const fn=A[el.dataset.a];if(!fn)return;
+  if(el.tagName==='A'&&el.dataset.a==='waLog'){fn(el);return}
+  e.preventDefault();
+  if(OFF()&&needNet(el.dataset.a,el)){toast('Indisponible hors connexion : cette action doit être vérifiée par le serveur central. Elle sera possible au retour du réseau.','bad');return}
+  const done=()=>{if(CUR_OP){if(!CUR_OP.items.length)S.outbox=S.outbox.filter(o=>o!==CUR_OP);CUR_OP=null;save();if(OFF()&&ME&&!dlg.open)render()}};
+  try{const r=fn(el);if(r&&r.then)r.catch(err=>{if(err.message!=='stop')toast(err.message,'bad')}).finally(done);else done()}catch(err){done();if(err.message!=='stop'){console.error(err);toast(err.message,'bad')}}});
+const NET=new Set(['impVal','impEdit','impSave','depVal','trxAnnul','annulVente','clotVal','clotReg','trForm','trSave','userForm','userSave','userTog','rolesSave','paramSave','artForm','artSave','tarifForm','tarifSave','prestForm','prestSave','prestTog','conflitRes','sync','syncReplay']);
+const needNet=(n,el)=>NET.has(n)||(n==='impSt'&&['attente_production','en_production','annulee'].includes(el.dataset.s));
+addEventListener('online',()=>{if(!ME)return;if(!OFF()&&S.outbox.some(o=>o.status==='attente'))syncNow(false);else render()});
+addEventListener('offline',()=>{if(ME)render()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf')A.login()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#mf input:not([type=file])')){e.preventDefault();dlg.querySelector('.df .btn.ok,.df .btn.p,.df .btn.bad')?.click()}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.matches('[data-filter]')){const q=t.value.toLowerCase();t.closest('.card,div').parentElement.querySelectorAll('tbody tr').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q));return}
+  if(t.matches('[data-calc]')){const f=$('#pf');let p=0,m=0;S.p.tarifsPre.forEach(x=>{const q=num(f.elements['q_'+x.id]?.value||0);p+=q;m+=q*x.p});$('#ptot').textContent=`${N(p)} pièce(s) · ${F(m)}`}
+  if(t.form?.id==='if'&&(t.name==='prix'||t.name==='coutEst')){const f=t.form;const mg=num(f.prix.value)-num(f.coutEst.value);const el=$('#imarge');el.textContent=F(mg)+(num(f.prix.value)?' ('+Math.round(mg/num(f.prix.value)*100)+' %)':'');el.style.color=mg<0?'var(--bad)':'var(--ok)'}
+  if(t.dataset.a2==='aud.q'){UI.audF.q=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{render();const i=document.querySelector('[data-a2="aud.q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)}});
+document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.a2;
+  if(t.matches('[data-depsect]')){const c=$('#mf [name=cat]');c.innerHTML=DEP_CATS[t.value].filter(x=>x!==STOCK_CAT).map(x=>`<option>${esc(x)}</option>`).join('');return}
+  if(t.id==='pa')return;
+  if(!k)return;
+  if(k==='from'||k==='to')UI.df[k]=t.value;else if(k==='sect')UI.df.sect=t.value;
+  else if(k.startsWith('clD'))UI[k]=t.value;
+  else if(k==='invS')UI.invS=t.value;
+  else if(k.startsWith('rep.'))UI.rep[k.slice(4)]=t.value;
+  else if(k==='aud.u'||k==='aud.s')UI.audF[k.slice(4)]=t.value;
+  else if(k==='aud.q')return;
+  else if(k==='restore'){const f=t.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.users)||!Array.isArray(d.trx))throw new Error('fichier non reconnu');confirmBox('Restaurer la sauvegarde',`Le fichier « ${esc(f.name)} » remplacera toutes les données actuelles de cet appareil.`,()=>{const who=ME.nom;S=d;migrate();S.audit.push({id:uid(),at:now(),u:S.users.find(u=>u.role==='owner')?.id,action:'Restauration',sect:'',detail:`Données restaurées depuis ${f.name} par ${who}`,avant:null,apres:null});save();ME=S.users.find(u=>u.role==='owner');render();toast('Sauvegarde restaurée','ok')},{k:'bad',ok:'Restaurer'})}catch(err){toast('Restauration impossible : '+err.message,'bad')}t.value='';return}
+  render()});
+function sortTable(th){const tb=th.closest('table').tBodies[0];if(!tb)return;const i=[...th.parentNode.children].indexOf(th);const dir=th.dataset.dir==='a'?'d':'a';th.parentNode.querySelectorAll('th').forEach(x=>delete x.dataset.dir);th.dataset.dir=dir;
+  const val=r=>{const c=r.cells[i];if(!c)return'';if(c.dataset.v!=null)return+c.dataset.v;const t=c.textContent.trim();const n=t.replace(/[\s  ]/g,'').replace(',','.');return/^-?\d+(\.\d+)?/.test(n)&&!/\//.test(t)?parseFloat(n):t.replace(/^(\d\d)\/(\d\d)\/(\d{4})/,'$3$2$1').toLowerCase()};
+  [...tb.rows].sort((a,b)=>{const x=val(a),y=val(b);return(x>y?1:x<y?-1:0)*(dir==='a'?1:-1)}).forEach(r=>tb.append(r))}
+addEventListener('hashchange',()=>{closeM();render()});
+dlg.addEventListener('close',()=>{DLG={}});
+
+/* ================= démarrage ================= */
+S=load();
+if(!S||S.v!==1){SEEDING=true;seed();SEEDING=false;save()}
+migrate();save();
+try{const id=sessionStorage.getItem('noma.me');if(id){const u=user(id);if(u&&u.actif)ME=u}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
